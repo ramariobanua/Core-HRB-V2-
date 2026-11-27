@@ -653,6 +653,42 @@ body.intro-on .app,body.intro-on .rimba,body.intro-brand .brand img{animation:no
 .dl-lock.has{flex-wrap:wrap;padding:6px 12px;row-gap:6px}.dl-lock-b{display:inline-flex;gap:6px;flex-wrap:wrap}
 .dl-hit{animation:dlHit 1.6s ease}@keyframes dlHit{0%{box-shadow:0 0 0 3px #eb683466}100%{box-shadow:0 0 0 0 transparent}}
 @media print{.dl-rev{display:none!important}}
+/* v3.15 · banner beranda konsep 4 (daun → dokumen), full color, animasi ringan */
+.hero-dash.hero-c4{background:linear-gradient(100deg,#0b5f3c 0%,#0f7a4b 42%,#15965c 100%)!important;border:0!important;color:#fff!important;overflow:hidden!important;box-shadow:0 22px 50px -26px rgba(10,90,55,.75)!important;min-height:330px!important}
+.hero-dash.hero-c4::before{display:none!important}
+.hc4-art{position:absolute;inset:0 0 0 auto;width:42%;z-index:-1;pointer-events:none;mask-image:none}
+.hc4-art svg{width:100%;height:100%;display:block}
+.hero-dash.hero-c4 .hero-kicker{color:#d6f5a8!important;letter-spacing:.2em!important;font-size:11.5px!important;font-weight:800!important}
+.hero-dash.hero-c4 h2{color:#fff!important;text-shadow:0 3px 22px rgba(0,40,20,.35)!important}
+.hero-dash.hero-c4 h2 span{color:#e3f5d9!important}
+.hero-dash.hero-c4 p{color:#eefaf0!important;max-width:470px!important}
+.hero-dash.hero-c4 .home-search-tags{color:#d9f0dc!important}
+.hero-dash.hero-c4 .home-search-tags button{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.32)!important;color:#fff!important}
+.hero-dash.hero-c4 .home-search-tags button:hover{background:rgba(255,255,255,.24)!important}
+.hc4-ny-badge{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:6px 13px;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ffe9a3);color:#5b3b00;font-size:12px;font-weight:800;letter-spacing:.04em;box-shadow:0 6px 18px -8px rgba(255,209,102,.9)}
+.hero-c4:not(.ny) .hc4-ny{display:none}
+.hc4-float{animation:hc4Float 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hc4-float2{animation:hc4Float 7s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:center}
+.hc4-pulse{animation:hc4Pulse 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hc4-glint{animation:hc4Glint 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hc4-dash{animation:hc4Dash 22s linear infinite}
+.hc4-burst{animation:hc4Burst 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hc4Float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes hc4Pulse{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes hc4Glint{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes hc4Dash{to{stroke-dashoffset:-500}}
+@keyframes hc4Burst{0%{opacity:0;transform:scale(.3)}25%{opacity:1}70%,100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.hc4-art *{animation:none!important}}
+@media (max-width:1100px){.hc4-art{width:36%;opacity:.9}}@media (max-width:700px){.hero-dash.hero-c4{min-height:0!important}.hc4-art{inset:auto -30px -20px auto;width:62%;height:62%;opacity:.32}.hc4-ny-badge{font-size:11px}}
+body.ny27 .ny-sky,body.ny27 .ny-badge{display:none!important}
+/* sidebar default tersembunyi (desktop): logo kecil di topbar untuk ke beranda */
+@media (min-width:961px){body.nav-collapsed #btnHome:not([hidden]){display:inline-flex!important}}
+/* v3.15 · form pengajuan lebih bersih: penjelasan panjang disembunyikan, contoh pindah ke placeholder */
+body.pj-clean .kbd-hint,body.pj-clean .sec-h p,body.pj-clean .lab .hint,body.pj-clean .rows-head i,body.pj-clean .dl-note,body.pj-clean .dl-revpaste>span{display:none!important}
+body.pj-clean .sec{padding-top:18px!important;padding-bottom:18px!important}
+body.pj-clean .sec-h h3{margin-bottom:2px!important}
+@media print{.hc4-art,.hc4-ny-badge{display:none!important}}
+
 /* v3.14 — paste No OL, logo = beranda, penjelasan pengajuan, tema Tahun Baru 2027 */
 .dl-pc{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;background:var(--surface,#fff)}
 .dl-pc.ok{border-color:var(--forest);background:color-mix(in srgb,var(--forest) 6%,var(--surface,#fff))}
@@ -2056,7 +2092,7 @@ function useDirectPdf(){ return isAndroid() || /[?&#]pdf=direct/.test(location.h
 var NAV_KEY='hrbcore_nav_hidden';
 function navDesktop(){ return window.matchMedia && matchMedia('(min-width:961px)').matches; }
 function navApply(hidden){ document.body.classList.toggle('nav-collapsed',!!hidden); var b=$('.menu-btn'); if(b){ b.setAttribute('aria-expanded',hidden?'false':'true'); b.setAttribute('title',hidden?'Tampilkan menu':'Sembunyikan menu'); } }
-(function(){ var h=false; try{ h=localStorage.getItem(NAV_KEY)==='1'; }catch(e){} navApply(h); })();
+(function(){ navApply(!navigator.webdriver); })(); /* v3.15: selalu mulai dengan menu tersembunyi (desktop); ☰ untuk membuka */
 
 function addonBindEvents(){
 elContent.addEventListener('change',photoCapture,true);
@@ -3595,17 +3631,26 @@ function updateWITAClock(){
 updateWITAClock();
 setInterval(updateWITAClock,1000);
 
+var HC4_ART='<div class="hc4-art" aria-hidden="true"><svg viewBox="290 -10 400 320" preserveAspectRatio="xMaxYMid meet"><defs><linearGradient id="hc4-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f7a4b"/><stop offset=".55" stop-color="#14935a"/><stop offset="1" stop-color="#0a5c3b"/></linearGradient><linearGradient id="hc4-leaf" x2="1" y2="1"><stop stop-color="#e3f58f"/><stop offset=".45" stop-color="#7ed05f"/><stop offset="1" stop-color="#1f8c4d"/></linearGradient><linearGradient id="hc4-paper" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e7f6e4"/></linearGradient><radialGradient id="hc4-glow"><stop stop-color="#f7e27a" stop-opacity=".55"/><stop offset=".55" stop-color="#9ae06a" stop-opacity=".22"/><stop offset="1" stop-color="#9ae06a" stop-opacity="0"/></radialGradient><radialGradient id="hc4-sun"><stop stop-color="#ffe9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs><circle cx="640" cy="20" r="150" fill="url(#hc4-sun)" class="hc4-pulse"/><circle cx="520" cy="150" r="170" fill="url(#hc4-glow)" class="hc4-pulse"/><g opacity=".18" fill="none" stroke="#e9ffd6" stroke-width="1.2"><path d="M330 300C390 220 470 210 520 150S640 70 700 60"/><path d="M360 300C420 240 500 230 560 170S660 110 720 100"/></g><g transform="translate(452 50) rotate(8)"><g class="hc4-float2"><rect x="57" y="13" width="120" height="176" rx="12" fill="#ffd166" opacity=".9"/><rect x="36" y="25" width="120" height="176" rx="12" fill="#2fb36b"/><rect x="14" y="38" width="120" height="176" rx="12" fill="url(#hc4-paper)"/><path d="M34 70h66M34 87h74M34 104h56M34 121h70" stroke="#8fcf96" stroke-width="5" stroke-linecap="round"/><path d="M34 150h42" stroke="#3aa564" stroke-width="4" stroke-linecap="round"/><circle cx="102" cy="183" r="14" fill="#ffd166"/><path d="M96 183l5 5 8-10" fill="none" stroke="#0f6b40" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(388 46) rotate(-28)"><g class="hc4-float"><path d="M66 0C141 33 143 124 66 174-10 124-8 33 66 0Z" fill="url(#hc4-leaf)"/><path d="M66 7Q64 77 66 166" fill="none" stroke="#f4ffd8" stroke-opacity=".85" stroke-width="2.6"/><g fill="none" stroke="#f4ffd8" stroke-opacity=".6" stroke-width="1.5"><path d="M65 40Q92 25 111 22M65 40Q38 26 19 23M65 68Q102 49 123 48M65 68Q29 49 9 49M65 96Q101 79 127 75M65 96Q29 78 5 75M65 124Q94 111 117 103M65 124Q37 111 16 103"/></g></g></g><path d="M444 198C466 222 500 230 532 220" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="5 7" class="hc4-dash"/><circle cx="448" cy="197" r="4" fill="#ffe08a" class="hc4-glint"/><circle cx="530" cy="220" r="4" fill="#ffe08a" class="hc4-glint" style="animation-delay:1.3s"/><g fill="#fff3b0"><circle cx="634" cy="66" r="2.6" class="hc4-glint"/><circle cx="612" cy="244" r="3" class="hc4-glint" style="animation-delay:.8s"/><circle cx="404" cy="246" r="2.4" class="hc4-glint" style="animation-delay:1.7s"/><circle cx="356" cy="58" r="2" class="hc4-glint" style="animation-delay:2.3s"/></g><g class="hc4-ny"><g transform="translate(600 112)"><g class="hc4-burst"><path d="M0-22V-9M0 9V22M-22 0H-9M9 0H22M-15-15l8 8M7 7l8 8M15-15l-8 8M-7 7l-8 8" stroke="#ffe08a" stroke-width="2.2" stroke-linecap="round"/></g></g><g transform="translate(360 120) scale(.7)"><g class="hc4-burst" style="animation-delay:1.6s"><path d="M0-22V-9M0 9V22M-22 0H-9M9 0H22M-15-15l8 8M7 7l8 8M15-15l-8 8M-7 7l-8 8" stroke="#ffd6e8" stroke-width="2.2" stroke-linecap="round"/></g></g></g></svg></div>';
 function nyOn(){ var t=new Date(Date.now()+8*3600e3).toISOString().slice(0,10); return t<='2027-01-15'; }
 function renderEmpty(){
-  document.body.classList.toggle('ny27',nyOn());
+  document.body.classList.toggle('ny27',nyOn()); document.body.classList.remove('pj-clean');
   elContent.innerHTML='<div class="hrb-dashboard">'+
-    '<section class="hero-dash">'+(nyOn()?'<div class="ny-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ny-badge">✦ Selamat Tahun Baru 2027</div>':'')+'<div class="hero-kicker">SELAMAT DATANG DI</div><h2>HRB CoRe<span>Corporate Repository</span></h2><p>Satu pintu untuk pembuatan dan pengelolaan dokumen perusahaan PT. Hutan Rindang Banua. Lebih rapi, lebih cepat, dan tetap menggunakan format dokumen yang sudah berlaku.</p><div class="home-search-panel">  <div class="home-search-wrap">    <div class="home-search-box">      <span class="home-search-icon">'+ICON.search+'</span>      <input id="homeGlobalSearch" class="home-search-input" type="search" autocomplete="off" placeholder="Cari dokumen, nomor, vendor, pemohon, atau kata kunci...">      <button class="home-search-btn" type="button" data-home="search">Cari</button>    </div>    <div class="home-search-results" id="homeSearchResults" hidden></div>  </div>  <div class="home-search-tags"><span>Pencarian populer:</span>    <button type="button" data-home-query="BAP">BAP</button><button type="button" data-home-query="Advance">Advance</button>    <button type="button" data-home-query="Payment">Pembayaran</button><button type="button" data-home-query="Kompos">Kompos</button>    <button type="button" data-home-query="MPTS">MPTS</button><button type="button" data-home-query="PO">PO</button>  </div></div><div class="hero-values"><div class="hero-value">'+ICON.listcheck+'<b>Rapi</b>Dokumen terorganisir</div><div class="hero-value">'+ICON.zap+'<b>Efisien</b>Proses lebih cepat</div><div class="hero-value">'+ICON.shield+'<b>Aman</b>Data tetap terjaga</div><div class="hero-value">'+ICON.route+'<b>Terintegrasi</b>Satu sistem dokumen</div></div></section>'+
+    '<section class="hero-dash hero-c4'+(nyOn()?' ny':'')+'">'+HC4_ART+(nyOn()?'<div class="hc4-ny-badge">✦ Selamat Tahun Baru 2027 ✦</div>':'')+'<div class="hero-kicker">SELAMAT DATANG DI</div><h2>HRB CoRe<span>Corporate Repository</span></h2><p>Satu pintu untuk pembuatan dan pengelolaan dokumen perusahaan PT. Hutan Rindang Banua. Lebih rapi, lebih cepat, dan tetap menggunakan format dokumen yang sudah berlaku.</p><div class="home-search-panel">  <div class="home-search-wrap">    <div class="home-search-box">      <span class="home-search-icon">'+ICON.search+'</span>      <input id="homeGlobalSearch" class="home-search-input" type="search" autocomplete="off" placeholder="Cari dokumen, nomor, vendor, pemohon, atau kata kunci...">      <button class="home-search-btn" type="button" data-home="search">Cari</button>    </div>    <div class="home-search-results" id="homeSearchResults" hidden></div>  </div>  <div class="home-search-tags"><span>Pencarian populer:</span>    <button type="button" data-home-query="BAP">BAP</button><button type="button" data-home-query="Advance">Advance</button>    <button type="button" data-home-query="Payment">Pembayaran</button><button type="button" data-home-query="Kompos">Kompos</button>    <button type="button" data-home-query="MPTS">MPTS</button><button type="button" data-home-query="PO">PO</button>  </div></div><div class="hero-values"><div class="hero-value">'+ICON.listcheck+'<b>Rapi</b>Dokumen terorganisir</div><div class="hero-value">'+ICON.zap+'<b>Efisien</b>Proses lebih cepat</div><div class="hero-value">'+ICON.shield+'<b>Aman</b>Data tetap terjaga</div><div class="hero-value">'+ICON.route+'<b>Terintegrasi</b>Satu sistem dokumen</div></div></section>'+
     '<div class="dash-stats"><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form Tersedia</small><b>'+Object.keys(DOCS).length+'</b><small>Finance, Pengajuan, Penerimaan & HRGA</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Dokumen Penerimaan</small><b>'+CATEGORIES.find(function(c){return c.id==='penerimaan';}).docs.length+'</b><small>Form BAP penerimaan tersedia</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form Keuangan</small><b>'+CATEGORIES.find(function(c){return c.id==='finance';}).docs.length+'</b><small>Advance, Payment, Checklist & lainnya</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Dokumen Pengajuan</small><b>'+CATEGORIES.find(function(c){return c.id==='pengajuan';}).docs.length+'</b><small>Dokumen pengajuan tersedia</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form HRGA</small><b>'+((CATEGORIES.find(function(c){return c.id==='hrga';})||{docs:[]}).docs.length)+'</b><small>Form HRGA tersedia</small></div></div>'+
     homeLinksHtml()+'<section class="quick-card"><div class="quick-head"><h3>'+ICON.zap+'Akses Cepat</h3><span>Seluruh form utama HRB CoRe</span></div><div class="quick-grid">'+
       CATEGORIES.reduce(function(html,cat){ return html+cat.docs.map(function(doc){ return '<button class="quick-doc" type="button" data-action="open-doc" data-doc="'+doc.id+'">'+(ICON[doc.icon]||ICON.file)+esc(doc.title)+'</button>'; }).join(''); },'')+
     '</div></section>'+
     '<div class="dash-bottom"><section class="info-card"><h4>'+ICON.shield+'Dokumen & Sistem</h4><div class="info-line"><b>Format dokumen asli dipertahankan</b><span>Aktif</span></div><div class="info-line"><b>Riwayat & revisi lokal</b><span>Aktif</span></div><div class="info-line"><b>Backup & restore</b><span>Aktif</span></div></section><section class="info-card"><h4>'+ICON.info+'Panduan Cepat</h4><div class="info-line"><b>1. Pilih & isi dokumen</b><span>Menu kiri</span></div><div class="info-line"><b>2. Simpan Draft / Finalisasi</b><span>Kontrol Dokumen</span></div><div class="info-line"><b>3. Backup berkala</b><span>Riwayat → Backup</span></div></section></div>'+
     '<div class="credit-inline">Credit : <b>'+esc(CONFIG.credit)+'</b></div></div>';
+}
+/* contoh di label → placeholder (form pengajuan), supaya tampilan tidak penuh tulisan */
+function pjPlaceholders(){
+  $$('.lab .hint',elContent).forEach(function(h){
+    var t=String(h.textContent||'').replace(/^contoh\s*:\s*/i,'').trim(); if(!t) return;
+    var lab=h.closest('.lab'), f=lab&&lab.getAttribute('for'), inp=f?document.getElementById(f):(lab&&lab.parentNode.querySelector('input,textarea'));
+    if(inp && !inp.getAttribute('placeholder') && /^(INPUT|TEXTAREA)$/.test(inp.tagName) && !/date|number/.test(inp.type)) inp.setAttribute('placeholder','mis. '+t);
+  });
 }
 function renderForm(keepFocus){
   var d=cur(); if(!d){ renderEmpty(); return; }
@@ -3617,9 +3662,12 @@ function renderForm(keepFocus){
   var scroll=elContent.scrollTop;
   rendering=true;   // abaikan event blur/change palsu saat DOM lama dibuang
   var K=kind(d.def);
+  var PJ=CATEGORIES.some(function(c){ return c.id==='pengajuan' && c.docs.some(function(x){ return x.id===d.def.id; }); });
+  document.body.classList.toggle('pj-clean',PJ);
   elContent.innerHTML='<div class="panel">'+(K==='boq'?formBOQ():K==='ba'?formBA():K==='bap'?formBAP():K==='bapkompos'?formBAPKompos():K==='bapmpts'?formBAPMPTS():K==='bapbarang'?formBAPBarang():K==='im'?formIM():K==='bapsummarysewa'?formBAPSummarySewa():K==='hrgacuti'?formHRGACuti():K==='hrgadayoff'?formHRGADayoff():K==='financechecklist'?formFinanceChecklist():K==='ol'?formOL():K==='clearance'?formClearance():formLandscape(d.def))+'</div>'+
     '<div class="credit-inline">Credit : <b>'+esc(CONFIG.credit)+'</b></div>';
   rendering=false;
+  if(PJ) pjPlaceholders();
   if(keepFocus){
     elContent.scrollTop=scroll;
     if(focusPath){
