@@ -684,10 +684,24 @@ body.ny27 .ny-sky,body.ny27 .ny-badge{display:none!important}
 /* sidebar default tersembunyi (desktop): logo kecil di topbar untuk ke beranda */
 @media (min-width:961px){body.nav-collapsed #btnHome:not([hidden]){display:inline-flex!important}}
 /* v3.15 · form pengajuan lebih bersih: penjelasan panjang disembunyikan, contoh pindah ke placeholder */
-body.pj-clean .kbd-hint,body.pj-clean .sec-h p,body.pj-clean .lab .hint,body.pj-clean .rows-head i,body.pj-clean .dl-note,body.pj-clean .dl-revpaste>span{display:none!important}
+body.pj-clean .kbd-hint,body.pj-clean .sec-h p,body.pj-clean .hq-moved,body.pj-clean .lab .hint,body.pj-clean .rows-head i,body.pj-clean .dl-note,body.pj-clean .dl-revpaste>span{display:none!important}
 body.pj-clean .sec{padding-top:18px!important;padding-bottom:18px!important}
 body.pj-clean .sec-h h3{margin-bottom:2px!important}
 @media print{.hc4-art,.hc4-ny-badge{display:none!important}}
+/* tombol "?" + bubble penjelasan */
+.hq{display:none;width:18px;height:18px;margin-left:6px;padding:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--moss,#2f7d55) 55%,transparent);background:color-mix(in srgb,var(--moss,#2f7d55) 10%,transparent);color:var(--moss,#2f7d55);font:800 11px/1 var(--font,inherit);cursor:help;vertical-align:2px;transition:background .15s,transform .15s}
+.hq:hover,.hq.on,.hq:focus-visible{background:var(--moss,#2f7d55);color:#fff;transform:scale(1.08);outline:0}
+body.pj-clean .hq{display:inline-grid;place-items:center}
+.hq-kbd,.hq-lab{display:none}
+body.pj-clean .hq-kbd{display:flex;justify-content:flex-end;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);margin:-4px 0 6px}
+body.pj-clean .hq-lab{display:flex;align-items:center;font-size:12px;color:var(--ink-2,inherit);margin:8px 0 4px}
+.hq-tip{position:fixed;z-index:9999;max-width:320px;padding:10px 13px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#1d2b24);border:1px solid var(--line,#dfe6e1);box-shadow:0 16px 40px -14px rgba(10,40,25,.35),0 2px 6px rgba(10,40,25,.08);font-size:12.5px;line-height:1.55;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .14s,transform .14s}
+.hq-tip.show{opacity:1;transform:none;pointer-events:auto}.hq-tip.up{transform:translateY(-4px)}.hq-tip.up.show{transform:none}
+.hq-tip b{color:var(--ink,inherit)}.hq-tip kbd{display:inline-block;padding:0 5px;border:1px solid var(--line,#dfe6e1);border-bottom-width:2px;border-radius:5px;font:600 11px var(--mono,ui-monospace,monospace);background:var(--surface-2,#f4f7f5)}
+.hq-ar{position:absolute;top:-6px;width:12px;height:12px;background:inherit;border-left:1px solid var(--line,#dfe6e1);border-top:1px solid var(--line,#dfe6e1);transform:rotate(45deg)}
+.hq-tip.up .hq-ar{top:auto;bottom:-6px;transform:rotate(225deg)}
+@media print{.hq,.hq-tip,.hq-kbd,.hq-lab{display:none!important}}
+
 
 /* v3.14 — paste No OL, logo = beranda, penjelasan pengajuan, tema Tahun Baru 2027 */
 .dl-pc{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;background:var(--surface,#fff)}
@@ -2621,7 +2635,7 @@ function fCheck(path,label){
   return '<label class="chk"><input type="checkbox" data-path="'+path+'" data-type="bool"'+(getPath(S(),path)?' checked':'')+'><span>'+label+'</span></label>';
 }
 function sec(title,desc,body){
-  return '<section class="sec"><div class="sec-h"><h3>'+title+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+body+'</section>';
+  return '<section class="sec"><div class="sec-h"><h3>'+title+(desc?' <button type="button" class="hq" data-tip="'+esc(desc)+'" aria-label="Penjelasan '+esc(String(title).replace(/<[^>]+>/g,''))+'">?</button>':'')+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+body+'</section>';
 }
 function kbdHint(){
   return '<div class="kbd-hint"><kbd>Tab</kbd> pindah ke isian berikutnya &nbsp;·&nbsp; <kbd>Ctrl</kbd> + <kbd>Z</kbd> batalkan &nbsp;·&nbsp; <kbd>Ctrl</kbd> + <kbd>Y</kbd> ulangi</div>';
@@ -3644,8 +3658,40 @@ function renderEmpty(){
     '<div class="dash-bottom"><section class="info-card"><h4>'+ICON.shield+'Dokumen & Sistem</h4><div class="info-line"><b>Format dokumen asli dipertahankan</b><span>Aktif</span></div><div class="info-line"><b>Riwayat & revisi lokal</b><span>Aktif</span></div><div class="info-line"><b>Backup & restore</b><span>Aktif</span></div></section><section class="info-card"><h4>'+ICON.info+'Panduan Cepat</h4><div class="info-line"><b>1. Pilih & isi dokumen</b><span>Menu kiri</span></div><div class="info-line"><b>2. Simpan Draft / Finalisasi</b><span>Kontrol Dokumen</span></div><div class="info-line"><b>3. Backup berkala</b><span>Riwayat → Backup</span></div></section></div>'+
     '<div class="credit-inline">Credit : <b>'+esc(CONFIG.credit)+'</b></div></div>';
 }
+/* bubble penjelasan untuk ikon "?" — hover (laptop) / ketuk (HP), satu bubble terbuka */
+var HQ={el:null,btn:null,pin:false};
+function hqShow(b,pin){
+  if(!HQ.el){ HQ.el=document.createElement('div'); HQ.el.className='hq-tip'; HQ.el.setAttribute('role','tooltip'); HQ.el.id='hqTip'; document.body.appendChild(HQ.el); }
+  if(HQ.btn && HQ.btn!==b) HQ.btn.classList.remove('on');
+  HQ.btn=b; HQ.pin=!!pin; b.classList.add('on'); b.setAttribute('aria-describedby','hqTip');
+  HQ.el.innerHTML='<div class="hq-in">'+b.getAttribute('data-tip')+'</div><i class="hq-ar"></i>'; HQ.el.classList.add('show'); hqPos();
+}
+function hqPos(){
+  var b=HQ.btn; if(!b||!HQ.el) return; var r=b.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight||!b.offsetParent){ hqHide(); return; }
+  var w=Math.min(320,window.innerWidth-24); HQ.el.style.maxWidth=w+'px';
+  var tw=HQ.el.offsetWidth, th=HQ.el.offsetHeight, x=Math.max(12,Math.min(window.innerWidth-tw-12,r.left+r.width/2-tw/2)), below=r.bottom+10+th<window.innerHeight;
+  HQ.el.style.left=x+'px'; HQ.el.style.top=(below?r.bottom+10:r.top-th-10)+'px'; HQ.el.classList.toggle('up',!below);
+  HQ.el.querySelector('.hq-ar').style.left=Math.max(10,Math.min(tw-18,r.left+r.width/2-x-6))+'px';
+}
+function hqHide(){ if(HQ.el) HQ.el.classList.remove('show'); if(HQ.btn){ HQ.btn.classList.remove('on'); HQ.btn.removeAttribute('aria-describedby'); } HQ.btn=null; HQ.pin=false; }
+(function(){
+  var fine=window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  document.addEventListener('mouseover',function(e){ if(!fine) return; var b=e.target.closest&&e.target.closest('.hq'); if(b && !HQ.pin) hqShow(b,false); },true);
+  document.addEventListener('mouseout',function(e){ if(!fine) return; var b=e.target.closest&&e.target.closest('.hq'); if(b && !HQ.pin && !(e.relatedTarget&&b.contains(e.relatedTarget))) hqHide(); },true);
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.hq'); if(b){ e.preventDefault(); e.stopPropagation(); if(HQ.btn===b && HQ.pin) hqHide(); else hqShow(b,true); return; } if(HQ.btn && !(HQ.el&&HQ.el.contains(e.target))) hqHide(); },true);
+  document.addEventListener('focusin',function(e){ var b=e.target.closest&&e.target.closest('.hq'); if(b && !HQ.pin) hqShow(b,false); });
+  document.addEventListener('focusout',function(e){ if(e.target.closest&&e.target.closest('.hq') && !HQ.pin) hqHide(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && HQ.btn) hqHide(); });
+  window.addEventListener('scroll',function(){ if(HQ.btn) hqPos(); },true);
+  window.addEventListener('resize',function(){ if(HQ.btn) hqHide(); });
+})();
 /* contoh di label → placeholder (form pengajuan), supaya tampilan tidak penuh tulisan */
 function pjPlaceholders(){
+  var kb=$('.kbd-hint',elContent); if(kb && !$('.hq-kbd',elContent)){ var w=document.createElement('div'); w.className='hq-kbd'; w.innerHTML='<span>Pintasan</span><button type="button" class="hq" aria-label="Pintasan keyboard" data-tip="'+esc(kb.innerHTML)+'">?</button>'; kb.parentNode.insertBefore(w,kb); }
+  var rp=$('.dl-revpaste',elContent); if(rp && !$('.hq',rp)){ var sp=rp.querySelector('span'); if(sp){ var lb=document.createElement('div'); lb.className='hq-lab'; lb.innerHTML='<b>Revisi OL</b> <button type="button" class="hq" aria-label="Penjelasan revisi OL" data-tip="'+esc('<b>Sudah pernah kirim & mau revisi?</b> Paste No OL yang dulu dikirim ke DashLog, lalu klik <b>Buka &amp; revisi OL ini</b>. Isi form diganti dengan data OL tersebut.')+'">?</button>'; rp.insertBefore(lb,rp.firstChild); } }
+  $$('.field>.hint',elContent).forEach(function(h){ var f=h.parentNode, l=f.querySelector('label'); if(!l || l.querySelector('.hq')) return; var b=document.createElement('button'); b.type='button'; b.className='hq'; b.textContent='?'; b.setAttribute('aria-label','Penjelasan'); b.setAttribute('data-tip',esc(h.innerHTML)); l.appendChild(b); h.classList.add('hq-moved'); });
+  $$('.lab .hint',elContent).forEach(function(h){ var t0=String(h.textContent||'').trim(); if(/^contoh\s*:/i.test(t0)) return; var lab=h.closest('.lab'); if(!lab || lab.querySelector('.hq')) return; var b=document.createElement('button'); b.type='button'; b.className='hq'; b.textContent='?'; b.setAttribute('aria-label','Penjelasan'); b.setAttribute('data-tip',esc(t0)); var first=lab.querySelector('span'); (first||lab).appendChild(b); });
+  $$('.field>.hint',elContent).forEach(function(h){ var f=h.parentNode, l=f.querySelector('label'); if(!l || l.querySelector('.hq')) return; var b=document.createElement('button'); b.type='button'; b.className='hq'; b.textContent='?'; b.setAttribute('aria-label','Penjelasan'); b.setAttribute('data-tip',esc(h.innerHTML)); l.appendChild(b); h.classList.add('hq-moved'); });
   $$('.lab .hint',elContent).forEach(function(h){
     var t=String(h.textContent||'').replace(/^contoh\s*:\s*/i,'').trim(); if(!t) return;
     var lab=h.closest('.lab'), f=lab&&lab.getAttribute('for'), inp=f?document.getElementById(f):(lab&&lab.parentNode.querySelector('input,textarea'));
@@ -3662,7 +3708,7 @@ function renderForm(keepFocus){
   var scroll=elContent.scrollTop;
   rendering=true;   // abaikan event blur/change palsu saat DOM lama dibuang
   var K=kind(d.def);
-  var PJ=CATEGORIES.some(function(c){ return c.id==='pengajuan' && c.docs.some(function(x){ return x.id===d.def.id; }); });
+  var PJ=true; /* v3.15: semua form — penjelasan pindah ke ikon ? */
   document.body.classList.toggle('pj-clean',PJ);
   elContent.innerHTML='<div class="panel">'+(K==='boq'?formBOQ():K==='ba'?formBA():K==='bap'?formBAP():K==='bapkompos'?formBAPKompos():K==='bapmpts'?formBAPMPTS():K==='bapbarang'?formBAPBarang():K==='im'?formIM():K==='bapsummarysewa'?formBAPSummarySewa():K==='hrgacuti'?formHRGACuti():K==='hrgadayoff'?formHRGADayoff():K==='financechecklist'?formFinanceChecklist():K==='ol'?formOL():K==='clearance'?formClearance():formLandscape(d.def))+'</div>'+
     '<div class="credit-inline">Credit : <b>'+esc(CONFIG.credit)+'</b></div>';
