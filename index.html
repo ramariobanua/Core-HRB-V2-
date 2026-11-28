@@ -632,6 +632,11 @@ body.intro-on .app,body.intro-on .rimba,body.intro-brand .brand img{animation:no
 .dl-jb.on{border-color:var(--jc);box-shadow:0 0 0 3px color-mix(in srgb,var(--jc) 18%,transparent);background:color-mix(in srgb,var(--jc) 8%,var(--field-bg,#fff))}
 .dl-nopv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--forest) 6%,transparent);font-size:12.5px;color:var(--muted)}
 .dl-nopv b{font-size:15px;color:var(--forest);letter-spacing:.2px}.dl-nopv em{font-style:normal;font-size:11.5px}
+/* v3.16 · email pemohon & atasan saat kirim OL */
+.dl-em{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:12px 0 4px}.dl-em label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--ink,#1d2b23)}
+.dl-em input{height:36px;border:1px solid var(--line,#d9e0dc);border-radius:9px;padding:0 10px;font:inherit;font-size:13px;font-weight:500;background:#fff;color:#1d2b23}.dl-em input:focus{outline:2px solid color-mix(in srgb,var(--forest) 45%,transparent);outline-offset:1px}
+.dl-em input.bad{border-color:#c0392b}.dl-em small{grid-column:1/-1;color:var(--muted);font-size:11.5px;font-weight:500}
+@media(max-width:560px){.dl-em{grid-template-columns:1fr}}
 .dl-steps{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:-6px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 8px 20px -18px rgba(0,0,0,.4)}
 .dl-st-l{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
 .dl-st{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;padding:4px 6px;border-radius:8px;cursor:pointer}
@@ -1856,7 +1861,7 @@ function guidePanel(t){
     return '<div class="g-grid"><div class="g-card"><h4>'+ICON.route+'Tahapan pra-PR</h4><p class="g-muted">Siapkan sebelum PR dibuat di SAP (dasar penerbitan PO).</p>'+gChain(G.prSteps)+
       '<div class="g-actions">'+gLink('imaster','iMaster Vanilla')+gLink('isupplier','Registrasi Vendor')+'</div>'+
       '<h4 style="margin-top:18px">'+ICON.stamp+'Persetujuan PR (SAP)</h4>'+gChain(G.prApproval,'h')+
-      '<div class="g-actions">'+gLink('sap','Buka SAP')+'<a class="btn primary g-link" href="'+LINKS.prpo+'" target="_blank" rel="noopener">'+ICON.cart+'<span>Monitoring OL</span></a></div><p class="g-note">Buat OL di menu <b>Form Pengajuan › OL</b>, lalu klik <b>Kirim ke DashLog</b> untuk mendapat No OL. Progres tanda tangan & kelengkapan dokumen dimonitor bersama di HRB DashLog.</p></div>'+
+      '<div class="g-actions">'+gLink('sap','Buka SAP')+'<a class="btn primary g-link" href="'+LINKS.prpo+'" target="_blank" rel="noopener">'+ICON.cart+'<span>Monitoring OL</span></a></div><p class="g-note">Buat OL di menu <b>Form Pengajuan › OL</b>, lalu klik <b>Kirim ke DashLog</b> untuk mendapat No OL. Kelengkapan dokumen (link OL full approve, BOQ, dll.) dimonitor bersama di HRB DashLog.</p></div>'+
       '<div class="g-card"><h4>'+ICON.listcheck+'Dokumen kelengkapan</h4>'+gSeg('guide-pr',guideState.pr,[['pr','PR'],['poi','PO Internal']])+gChecklist('pr',guideState.pr,G.prDocs[guideState.pr])+
       (guideState.pr==='poi'?'<h4 style="margin-top:18px">'+ICON.stamp+'Persetujuan PO Internal</h4><ol class="g-chain v">'+G.poiApproval.map(function(x,i){ return '<li><span class="g-n">'+(i+1)+'</span><span class="g-t"><b>'+esc(x.n)+'</b><small>'+esc(x.l)+' · '+esc(x.r)+'</small></span></li>'; }).join('')+'</ol>':'')+'</div></div>';
   }
@@ -3092,6 +3097,8 @@ function dlSent(){ try{ var a=JSON.parse(localStorage.getItem('hrbcore_dl_sent')
 function dlRemember(no,judul){ try{ var a=dlSent().filter(function(x){ return x.no!==no; }); a.unshift({no:no,judul:judul||'',at:Date.now()}); localStorage.setItem('hrbcore_dl_sent',JSON.stringify(a.slice(0,40))); }catch(e){} }
 function dlNama(){ try{ return localStorage.getItem('hrbcore_dl_nama')||''; }catch(e){ return ''; } }
 function dlSetNama(v){ try{ localStorage.setItem('hrbcore_dl_nama',v); }catch(e){} }
+function dlEmGet(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function dlEmSet(k,v){ try{ if(v) localStorage.setItem(k,v); }catch(e){} }
 
 /* ---------- potongan form ---------- */
 function dlTipeSec(s){
@@ -3212,6 +3219,7 @@ function dlOlPayload(s,fresh){
   var it=(s.items||[]).filter(function(x){ return String(x.nama||'').trim(); });
   return { nomor_ol: fresh?null:(String(s.nomor||'').trim()||null), tipe: s.tipe==='PO_INTERNAL'?'PO_INTERNAL':'PR', company: s.company, pemohon: s.pemohon, dept: s.dept, keperluan: s.keperluan,
     tglAjuan: s.tglAjuan, tglButuh: s.tglButuh, budget: s.budget, jenis: s.jenis, site: s.site, note: s.note, acct_assignment: s.acct, cost_center: String(s.costCenter||'').trim(), gl_account: String(s.glCode||'').trim(), fund: String(s.fund||s.kodeBudget||'').trim(),
+    email_pemohon: String(s.dlEmail||'').trim(), email_atasan: String(s.dlEmailAtasan||'').trim(),
     items: it.map(function(x){ return { nama: x.nama, spek: x.spek, qty: String(x.qty==null?'':x.qty).replace(',','.'), sat: x.sat, harga: num(x.harga), no_material: String(x.nomat||'').trim(), belum_kode: !!x.nok }; }),
     signers: (s.signers||[]).map(function(g,i){ return { label: OL_LABELS[i]||'', nama: g.nama, jabatan: g.jabatan }; }), ol_jenis: dlJenisOf(s) || 'HRGA' };
 }
@@ -3223,7 +3231,10 @@ function dlSendOL(){
     '<p class="dl-p" style="margin:0 0 8px">OL ini untuk <b>jenis apa?</b> Tiap jenis ditangani operator SAP masing-masing.</p>'+
     '<div class="dl-seg c3" data-dljs>'+DL.jenis.map(function(o){ return '<button type="button" class="dl-segb dl-jb" style="--jc:'+o[3]+'" data-dlj="'+o[0]+'"><b><i></i>'+o[1]+'</b><small>'+o[2]+'</small></button>'; }).join('')+'</div>'+
     '<div class="dl-nopv" data-dlpv></div>'+
-    '<ul class="dl-ul"><li>OL tercatat & bisa dimonitor bersama oleh <b>kamu</b> dan <b>operator SAP</b> jenis tersebut: tanda tangan, kelengkapan dokumen, sampai '+dlPR(s)+' / PO terbit.</li><li>Pakai No OL ini di <b>BOQ, BA Justifikasi & IM</b> supaya progresnya tersambung.</li></ul>'+
+    '<div class="dl-em"><label>Email kamu (pemohon) *<input type="email" data-dlem1 value="'+esc(s.dlEmail||dlEmGet('hrbcore_dl_email'))+'" placeholder="nama@perusahaan.co.id" autocomplete="email" maxlength="120"></label>'+
+    '<label>Email atasan *<input type="email" data-dlem2 value="'+esc(s.dlEmailAtasan||dlEmGet('hrbcore_dl_email_atasan'))+'" placeholder="atasan@perusahaan.co.id" autocomplete="off" maxlength="120"></label>'+
+    '<small>Hanya terlihat oleh Logistik / operator SAP di DashLog, tidak tampil di halaman umum.</small></div>'+
+    '<ul class="dl-ul"><li>OL tercatat & bisa dimonitor bersama oleh <b>kamu</b> dan <b>operator SAP</b> jenis tersebut: link OL yang sudah full approve, kelengkapan dokumen, sampai '+dlPR(s)+' / PO terbit.</li><li>Pakai No OL ini di <b>BOQ, BA Justifikasi & IM</b> supaya progresnya tersambung.</li></ul>'+
     '<div class="dl-err" hidden></div><div class="dl-f">'+(has?'<button class="btn" data-dlnew>Buat No OL baru</button>':'')+'<button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Kirim</button></div>',
     function(ov,close){
       var b=ov.querySelector('[data-dlgo]'), pv=ov.querySelector('[data-dlpv]');
@@ -3235,8 +3246,12 @@ function dlSendOL(){
           :'<span>Nomor baru</span><b>NNN'+esc(f)+'</b><em>'+(has?'jenis beda dari '+esc(has)+' → dibuat No OL baru':'langsung terisi di form')+'</em>';
         b.disabled=!pick; b.textContent=lbl(); }
       ov.querySelectorAll('[data-dlj]').forEach(function(x){ x.onclick=function(){ pick=x.getAttribute('data-dlj'); upd(); }; });
-      function go(fresh){ var er=ov.querySelector('.dl-err'); if(!pick) return; s.olJenis=pick; dlJenisSave(pick); b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
-        dlRpc('ol_kirim',{p:dlOlPayload(s,fresh)}).then(function(r){ close(); s.nomor=r.nomor_ol; s.olJenis=dlJenisNo(r.nomor_ol)||pick; dlRemember(r.nomor_ol,s.keperluan); dlSetNama(String(s.pemohon||'').trim()); dlLastSave(s); commit(); renderForm(true); renderPrint(); dlSent_OK(r,!fresh&&has); },
+      function go(fresh){ var er=ov.querySelector('.dl-err'); if(!pick) return;
+        var e1=ov.querySelector('[data-dlem1]'), e2=ov.querySelector('[data-dlem2]'), v1=e1.value.trim(), v2=e2.value.trim(), re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+        e1.classList.toggle('bad',!re.test(v1)); e2.classList.toggle('bad',!re.test(v2));
+        if(!re.test(v1)||!re.test(v2)){ er.textContent=!v1||!v2?'Isi email kamu dan email atasan dulu.':'Format email belum benar (contoh: nama@perusahaan.co.id).'; er.hidden=false; (re.test(v1)?e2:e1).focus(); return; }
+        s.dlEmail=v1; s.dlEmailAtasan=v2; s.olJenis=pick; dlJenisSave(pick); b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
+        dlRpc('ol_kirim',{p:dlOlPayload(s,fresh)}).then(function(r){ close(); s.nomor=r.nomor_ol; s.olJenis=dlJenisNo(r.nomor_ol)||pick; dlRemember(r.nomor_ol,s.keperluan); dlSetNama(String(s.pemohon||'').trim()); dlEmSet('hrbcore_dl_email',s.dlEmail); dlEmSet('hrbcore_dl_email_atasan',s.dlEmailAtasan); dlLastSave(s); commit(); renderForm(true); renderPrint(); dlSent_OK(r,!fresh&&has); },
           function(e){ er.textContent=e.message; er.hidden=false; b.disabled=false; b.textContent=lbl();
             if(has&&/dihapus|tidak ditemukan/i.test(e.message)){ dlForget(has); er.innerHTML=esc(e.message)+'<div class="dl-f" style="justify-content:flex-start"><button class="btn primary" data-dlnew2>⇪ Kirim sebagai OL baru</button></div>'; er.querySelector('[data-dlnew2]').onclick=function(){ go(true); }; } }); }
       b.onclick=function(){ go(!!has&&pick!==hasJ); };
@@ -3264,7 +3279,7 @@ function dlSendDoc(k){
   var label = k==='boq'?'BOQ':k==='ba'?'BA Justifikasi':(DL.imj.filter(function(o){ return o[0]===s.imJenis; })[0]||['','Internal Memo'])[1];
   if(m.length){ dlDlg('<div class="dl-tag">HRB CoRe · Kirim ke DashLog</div><h3>Lengkapi dulu</h3><ul class="dl-ul">'+m.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul><div class="dl-f"><button class="btn primary" data-dlx>Oke</button></div>'); return; }
   var nm=dlNama()||String(s.dari||'').trim();
-  dlDlg('<div class="dl-tag">HRB CoRe · Kirim ke DashLog</div><h3>Kirim '+esc(label)+' ke OL '+esc(no)+'?</h3><p class="dl-p">Dokumen tercatat <b>"Dibuat · proses ttd"</b> di pengajuan OL itu, lalu halaman monitoringnya terbuka — tinggal set progresnya (proses ttd / selesai / revisi).</p>'+
+  dlDlg('<div class="dl-tag">HRB CoRe · Kirim ke DashLog</div><h3>Kirim '+esc(label)+' ke OL '+esc(no)+'?</h3><p class="dl-p">Dokumen tercatat di daftar dokumen OL itu, lalu halaman monitoringnya terbuka. Setelah dokumen di-approve, tempel link GDrive-nya lewat tombol 🔗 di baris dokumen.</p>'+
     '<div class="field"><label class="lab" for="dlNm"><span>Nama kamu</span><span class="hint">dicatat di riwayat</span></label><input class="inp" id="dlNm" value="'+esc(nm)+'" maxlength="80"></div>'+
     '<div class="dl-err" hidden></div><div class="dl-f"><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Kirim</button></div>',
     function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), n=ov.querySelector('#dlNm').value.trim();
