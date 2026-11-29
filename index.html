@@ -715,7 +715,22 @@ body.pj-clean .hq-lab{display:flex;align-items:center;font-size:12px;color:var(-
 .dl-pci b{font-size:13.5px}.dl-pci small{display:block;color:var(--muted);margin-top:2px}
 .dl-pca{display:flex;gap:8px;flex-wrap:wrap}.dl-pcw{font-size:12px;color:#b45309;font-weight:700}
 .dl-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--forest);border-radius:50%;animation:dlSp .7s linear infinite;vertical-align:-2px}@keyframes dlSp{to{transform:rotate(360deg)}}
-.dl-revpaste{margin-top:8px;display:flex;flex-direction:column;gap:5px}.dl-revpaste span{font-size:12px;font-weight:700;color:var(--muted)}
+.dl-revpaste{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+/* v3.17 · kotak highlight No OL / Kirim ke DashLog / Revisi OL */
+.dl-hlbox{position:relative;padding:16px 16px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,#ee6c2f 55%,var(--line,#d9e0dc));background:linear-gradient(180deg,color-mix(in srgb,#ee6c2f 7%,transparent),color-mix(in srgb,#ee6c2f 3%,transparent));box-shadow:0 1px 0 color-mix(in srgb,#ee6c2f 12%,transparent),0 8px 22px -16px color-mix(in srgb,#ee6c2f 60%,transparent)}
+.dl-hlbox::before{content:"HRB DashLog";position:absolute;top:-9px;left:14px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#ee6c2f}
+.dl-hlbox .dl-revpaste{margin-top:12px;padding-top:12px;border-top:1px dashed color-mix(in srgb,#ee6c2f 40%,var(--line,#d9e0dc))}
+.dl-hlbox .dl-lock{background:color-mix(in srgb,#fff 70%,transparent)}
+[data-theme="dark"] .dl-hlbox .dl-lock{background:color-mix(in srgb,#000 25%,transparent)}
+/* v3.17 · UOM combobox */
+.uom-cb{position:relative;display:flex}.uom-cb .inp{flex:1;padding-right:38px}
+.uom-tg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+.uom-tg:hover{background:color-mix(in srgb,var(--forest) 10%,transparent);color:var(--forest)}
+.uom-pop{position:fixed;z-index:400;max-height:260px;overflow:auto;background:var(--card,#fff);color:var(--ink,#1d2b23);border:1px solid var(--line,#d9e0dc);border-radius:12px;box-shadow:0 18px 40px -14px #0006;padding:5px}
+[data-theme="dark"] .uom-pop{background:#13201b;color:#e7efe9;border-color:#2b3a33}
+.uom-pop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;cursor:pointer}
+.uom-pop button:hover,.uom-pop button.on{background:color-mix(in srgb,var(--forest,#0b4a3c) 12%,transparent)}.uom-pop button[aria-selected="true"]{font-weight:700}
+.uom-new{padding:7px 10px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line,#d9e0dc);margin-top:3px}.dl-revpaste span{font-size:12px;font-weight:700;color:var(--muted)}
 .dl-revpaste .inp{height:40px}
 .brand[data-action="home"]{cursor:pointer;border-radius:14px;transition:background .15s}.brand[data-action="home"]:hover{background:color-mix(in srgb,var(--forest) 6%,transparent)}
 .btn.icon.home-btn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:0 2px!important;width:auto!important;min-width:0!important;flex:none}
@@ -1388,11 +1403,36 @@ function boqLine(r){return boqNumber(r.qty)*num(r.unitPrice);}
 function boqSubtotal(s){return (s.items||[]).reduce(function(t,r){return t+boqLine(r);},0);}
 function boqTax(s){return s.ppnEnabled?Math.round(boqSubtotal(s)*.11):0;}
 var BOQ_UNITS=['','Unit','Pcs','Buah','Set','Paket','Box','Dus','Lembar','Roll','Batang','Karung','Sak','Botol','Kaleng','Liter','Mililiter','Kilogram','Gram','Ton','Meter','Centimeter','Meter Persegi (m²)','Meter Kubik (m³)','Hektare','Rim','Pasang','Lusin','Hari','Jam','Bulan','Trip','Lot','Kubik','Drum','Galon'];
+/* v3.17 · UOM BOQ: pilih dari daftar atau ketik manual */
+function boqUomField(i,v){ return '<div class="uom-cb"><input class="inp" data-path="items.'+i+'.uom" data-uom value="'+esc(v||'')+'" placeholder="Pilih / ketik satuan" autocomplete="off" aria-label="Satuan barang '+(i+1)+'"><button type="button" class="uom-tg" data-uomtog tabindex="-1" aria-label="Pilih satuan dari daftar">▾</button></div>'; }
+(function(){
+  var pop=null, inp=null, hi=-1, at=0;
+  function close(){ if(pop){ pop.remove(); pop=null; inp=null; hi=-1; } }
+  function pick(v){ if(!inp) return; var el=inp; el.value=v; close(); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); el.focus(); }
+  function paint(all){ if(!pop||!inp) return; var q=all?'':String(inp.value||'').trim().toLowerCase();
+    var L=BOQ_UNITS.filter(function(u){ return u&&(!q||u.toLowerCase().indexOf(q)>=0); });
+    pop.innerHTML=(L.length?L.map(function(u,k){ return '<button type="button" data-u="'+esc(u)+'"'+(k===hi?' class="on"':'')+(u===inp.value?' aria-selected="true"':'')+'>'+esc(u)+'</button>'; }).join(''):'')+
+      (q&&!L.some(function(u){return u.toLowerCase()===q;})?'<div class="uom-new">↵ pakai "<b>'+esc(inp.value.trim())+'</b>" (manual)</div>':'');
+    var a=pop.querySelector('.on'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest'}); }
+  function open(el,all){ close(); inp=el; at=Date.now(); pop=document.createElement('div'); pop.className='uom-pop'; document.body.appendChild(pop);
+    var r=el.getBoundingClientRect(); pop.style.left=r.left+'px'; pop.style.top=(r.bottom+4)+'px'; pop.style.width=Math.max(r.width,180)+'px'; paint(all);
+    pop.addEventListener('mousedown',function(e){ var b=e.target.closest('[data-u]'); e.preventDefault(); if(b) pick(b.dataset.u); }); }
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-uomtog]'); if(t){ var el=t.parentNode.querySelector('[data-uom]'); if(pop&&inp===el){ if(Date.now()-at>350) close(); else paint(true); return; } open(el,true); el.focus(); return; }
+    if(pop&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('.uom-cb'))) close(); },true);
+  document.addEventListener('mousedown',function(e){ if(e.target.closest&&e.target.closest('[data-uomtog]')) e.preventDefault(); },true);
+  document.addEventListener('focusin',function(e){ var el=e.target; if(el&&el.matches&&el.matches('[data-uom]')&&inp!==el) open(el,true); else if(pop&&el!==inp&&!(pop.contains(el))) close(); });
+  document.addEventListener('input',function(e){ if(e.target===inp&&pop){ hi=-1; paint(false); } });
+  document.addEventListener('keydown',function(e){ if(!pop||e.target!==inp) return; var B=pop.querySelectorAll('[data-u]');
+    if(e.key==='ArrowDown'){ e.preventDefault(); hi=Math.min(B.length-1,hi+1); paint(false); } else if(e.key==='ArrowUp'){ e.preventDefault(); hi=Math.max(0,hi-1); paint(false); }
+    else if(e.key==='Enter'){ if(hi>=0&&B[hi]){ e.preventDefault(); pick(B[hi].dataset.u); } else close(); } else if(e.key==='Escape'){ close(); } else if(e.key==='Tab'){ close(); } });
+  function place(){ if(!pop||!inp) return; if(!inp.isConnected) return close(); var r=inp.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return close(); pop.style.left=r.left+'px'; pop.style.top=(r.bottom+4)+'px'; pop.style.width=Math.max(r.width,180)+'px'; }
+  window.addEventListener('scroll',function(e){ if(pop&&!pop.contains(e.target)) place(); },true); window.addEventListener('resize',place);
+})();
 function boqUnits(value){return BOQ_UNITS.map(function(u){return '<option value="'+esc(u)+'"'+(u===value?' selected':'')+'>'+(u?esc(u):'Pilih satuan')+'</option>';}).join('');}
 function formBOQ(){var s=S();var rows=s.items.map(function(r,i){return '<div class="boq-edit-item item-card"><div class="item-head"><b>Barang '+(i+1)+'</b><button class="btn danger-icon" type="button" data-action="boq-del" data-i="'+i+'" aria-label="Hapus barang">'+ICON.trash+'</button></div><div class="grid g2">'+
 '<div class="field span-all"><label>Description — bebas beberapa baris</label><textarea class="inp boq-desc" rows="5" data-path="items.'+i+'.description" placeholder="Uraian, spesifikasi, detail dan baris baru (Enter)">'+esc(r.description)+'</textarea></div>'+
 '<div class="field"><label>Qty</label><input class="inp" type="number" min="0" step="any" data-path="items.'+i+'.qty" value="'+esc(r.qty)+'"></div>'+
-'<div class="field"><label>UOM / Satuan</label><select class="inp" data-path="items.'+i+'.uom">'+boqUnits(r.uom)+'</select></div>'+
+'<div class="field"><label>UOM / Satuan</label>'+boqUomField(i,r.uom)+'</div>'+
 '<div class="field"><label>Price per Unit (Rp)</label><div class="money"><span>Rp</span><input class="inp" inputmode="numeric" data-type="num" data-path="items.'+i+'.unitPrice" value="'+fmt(r.unitPrice)+'"></div></div>'+
 '<div class="field"><label>Total Price (otomatis)</label><input class="inp" readonly data-boq-line="'+i+'" value="'+fmtRp(boqLine(r))+'"></div>'+
 '<div class="field"><label>Brand / Merk</label><input class="inp" data-path="items.'+i+'.brand" value="'+esc(r.brand)+'"></div>'+
@@ -3109,7 +3149,7 @@ function dlTipeSec(s){
 }
 function dlNomorField(s){
   var no=String(s.nomor||'').trim();
-  return '<div class="field"><label class="lab"><span>Nomor OL</span><span class="hint">otomatis dari HRB DashLog</span></label>'+
+  return '<div class="field dl-hlbox"><label class="lab"><span>Nomor OL</span><span class="hint">otomatis dari HRB DashLog</span></label>'+
     '<div class="dl-lock'+(no?' has':'')+'">'+(no?'<b>'+esc(no)+'</b><button type="button" class="dl-mini" data-action="dl-copy" title="Salin No OL">Salin</button>':'<span>🔒 terisi otomatis saat Kirim ke DashLog</span>')+
     '<span class="dl-lock-b"><button type="button" class="dl-mini dl-go" data-action="dl-send">'+(no?'⇪ Kirim ulang':'⇪ Kirim ke DashLog')+'</button>'+dlMonLink(no,'dl-mini dl-mon')+'</span></div>'+
     (no?'':'<div class="dl-revpaste"><span>✎ Sudah pernah kirim & mau revisi?</span><input class="inp" id="dlRevPaste" type="text" autocomplete="off" list="dl-rev-list" placeholder="Paste No OL di sini, mis. 012/OL.HRGA/HRB/11/2026" value="'+esc((DLP.rev&&DLP.rev.no)||'')+'">'+
@@ -3136,12 +3176,12 @@ function dlDocSec(s,k){
   var imSw = k==='im' ? sec('Mau bikin IM apa?','Pilih jenis Internal Memo. Perihal terisi otomatis bila masih kosong (boleh diubah). Pilihan ini tidak tercetak.',
     '<div class="dl-seg c4">'+DL.imj.map(function(o){ return '<button type="button" class="dl-segb'+(s.imJenis===o[0]?' on':'')+'" data-action="dl-imj" data-k="'+o[0]+'"><b>'+o[1]+'</b><small>'+o[2]+'</small></button>'; }).join('')+'</div>') : '';
   return imSw+sec('Monitoring di HRB DashLog','<b>Tidak tercetak.</b> Isi No OL supaya dokumen ini tercatat di pengajuan OL tersebut dan progresnya bisa dimonitor user & operator SAP.',
-    '<div class="grid g2"><div class="field"><label class="lab" for="f-dlNoOL"><span>No OL</span><span class="hint">contoh : 014/OL.HRGA/HRB/11/2026</span></label>'+
+    '<div class="dl-hlbox"><div class="grid g2"><div class="field"><label class="lab" for="f-dlNoOL"><span>No OL</span><span class="hint">contoh : 014/OL.HRGA/HRB/11/2026</span></label>'+
       '<input class="inp" id="f-dlNoOL" data-path="dlNoOL" type="text" autocomplete="off" list="'+id+'" placeholder="Pilih / paste No OL" value="'+esc(no)+'">'+
       '<datalist id="'+id+'">'+sent.map(function(x){ return '<option value="'+esc(x.no)+'">'+esc(x.judul||'')+'</option>'; }).join('')+'</datalist></div>'+
       '<div class="field"><label class="lab"><span>&nbsp;</span></label><div class="dl-btn2"><button type="button" class="btn dl-send-inl" data-action="dl-send">⇪ Kirim ke DashLog</button>'+dlMonLink(no.trim(),'btn dl-mon-inl')+'</div></div></div>'+
     '<div id="dlPasteCard">'+dlPasteCardHtml('doc',k)+'</div>'+
-    (sent.length?'':'<p class="dl-note">Belum ada OL yang dikirim dari browser ini — paste No OL dari pop-up saat OL dikirim, atau lihat di Daftar semua OL.</p>'));
+    (sent.length?'':'<p class="dl-note">Belum ada OL yang dikirim dari browser ini — paste No OL dari pop-up saat OL dikirim, atau lihat di Daftar semua OL.</p>')+'</div>');
 }
 
 /* ---------- pop-up ---------- */
