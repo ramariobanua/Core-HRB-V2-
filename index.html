@@ -923,7 +923,58 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 
 /* BAP Penerimaan Barang — form khusus mengikuti struktur dokumen, bukan form Bibit */
 .barang-doc-row{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px;background:#fbfcfb}.barang-row-title{font-weight:750;color:var(--forest);font-size:13px;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
-</style></head>
+</style><style id="hrb-christmas-home-theme">
+/* Home banner: tema Natal HRB yang hangat, meriah, dan tetap bernuansa alam */
+.hero-dash{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background:
+    radial-gradient(2px 2px at 8% 24%,rgba(255,255,255,.8) 98%,transparent 100%),
+    radial-gradient(2px 2px at 28% 76%,rgba(255,255,255,.68) 98%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 67% 18%,rgba(255,246,218,.88) 98%,transparent 100%),
+    radial-gradient(2px 2px at 89% 61%,rgba(255,255,255,.75) 98%,transparent 100%),
+    radial-gradient(420px 280px at 92% 8%,rgba(235,190,100,.32),transparent 72%),
+    radial-gradient(380px 300px at 8% 105%,rgba(30,105,72,.64),transparent 72%),
+    linear-gradient(116deg,#351b2b 0%,#572538 39%,#31513e 76%,#203b35 100%)!important;
+  border:1px solid rgba(236,207,146,.45)!important;
+  box-shadow:0 22px 52px -28px rgba(54,23,37,.72),inset 0 1px rgba(255,255,255,.15)!important;
+}
+.hero-dash::before{
+  opacity:.20!important;mix-blend-mode:screen!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 72%)!important;
+  mask-image:linear-gradient(90deg,transparent 2%,#000 72%)!important;
+}
+.hero-dash::after{
+  display:block!important;content:""!important;position:absolute!important;inset:-20% -5%!important;
+  width:auto!important;height:auto!important;border:0!important;border-radius:0!important;
+  z-index:0!important;pointer-events:none!important;
+  background:
+    radial-gradient(3px 3px at 14% 12%,rgba(255,255,255,.86) 98%,transparent 100%),
+    radial-gradient(2px 2px at 39% 36%,rgba(255,244,218,.85) 98%,transparent 100%),
+    radial-gradient(3px 3px at 76% 16%,rgba(255,255,255,.8) 98%,transparent 100%),
+    radial-gradient(2px 2px at 92% 42%,rgba(255,255,255,.8) 98%,transparent 100%),
+    radial-gradient(2px 2px at 59% 83%,rgba(255,246,228,.7) 98%,transparent 100%),
+    radial-gradient(190px 190px at 94% 4%,rgba(255,210,117,.13),transparent 72%);
+  background-size:100% 100%;animation:hrbChristmasGlow 14s ease-in-out infinite alternate;
+}
+.hero-dash>*{position:relative;z-index:1}
+.hero-dash .hero-kicker{color:#f2d99b!important;letter-spacing:.08em!important}
+.hero-dash .hero-kicker::before{content:"✦  NATAL BERSAMA HRB  ·  ";color:#f5c66d;font-weight:800}
+.hero-dash h2,.hero-dash h2 span{color:#fff!important}
+.hero-dash h2{text-shadow:0 2px 24px rgba(25,12,20,.32)!important}
+.hero-dash h2 span{color:rgba(255,245,229,.78)!important}
+.hero-dash p{color:rgba(255,248,236,.9)!important}
+.hero-dash .hero-value{border-left-color:rgba(242,217,155,.42)!important;color:rgba(255,248,236,.76)!important}
+.hero-dash .hero-value b{color:#fff!important}
+.hero-dash .hero-value svg.i{background:rgba(245,198,109,.16)!important;color:#f5c66d!important}
+.hero-dash .home-search-box{border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 14px 30px -16px rgba(20,10,15,.55)!important}
+@keyframes hrbChristmasGlow{from{opacity:.58;background-position:0 0,0 0,0 0,0 0,0 0,0 0}to{opacity:1;background-position:1% 4%,2% 7%,1% 3%,3% 5%,2% 6%,0 0}}
+@media(prefers-reduced-motion:reduce){.hero-dash::after{animation:none!important}}
+html[data-theme="dark"] .hero-dash{background:
+  radial-gradient(420px 280px at 92% 8%,rgba(201,154,73,.22),transparent 72%),
+  radial-gradient(380px 300px at 8% 105%,rgba(28,98,67,.52),transparent 72%),
+  linear-gradient(116deg,#211821 0%,#3e202d 43%,#253a30 100%)!important}
+</style>
+</head>
 
 
 
@@ -2696,7 +2747,7 @@ function formClearance(){
   sec('Tabel Clearance','Isi rincian pengeluaran; nomor urut dibuat otomatis di dokumen.',
     '<div class="rows-head r-clr"><span>Date <i>contoh : 10-06-2026</i></span><span>Acc.Cod</span><span>Description</span><span>Total &nbsp;<i>contoh : 200.000</i></span><span></span></div>'+
     rows+
-    '<div class="clr-import-box"><div class="clr-import-copy"><b>Isi rincian sekaligus dari Excel</b><small>Kolom wajib: Tanggal, Keterangan, Total. Acc.Cod boleh disertakan bila tersedia.</small></div><div class="clr-import-actions"><label class="btn soft clr-import-btn">'+ICON.file+' Import Excel (.xlsx / .csv)<input hidden id="clearanceImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label><button class="btn clr-template-btn" type="button" id="clearanceTemplateBtn">Unduh template</button></div></div>'+
+    '<div class="clr-import-box"><div class="clr-import-copy"><b>Isi rincian sekaligus dari Excel</b><small>Kolom wajib: Date, Description, Total. Acc.Cod opsional.</small></div><div class="clr-import-actions"><button class="btn soft clr-import-btn" type="button" id="clearanceImportBtn">'+ICON.file+' Import Excel (.xlsx / .csv)</button><input hidden id="clearanceImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><button class="btn clr-template-btn" type="button" id="clearanceTemplateBtn">Unduh template Excel</button></div><div id="clearanceImportStatus" class="clr-import-status" role="status" aria-live="polite"></div></div>'+
     '<button class="btn soft add-row" type="button" data-action="add-item">'+ICON.plus+' Tambah baris</button>')+
   sec('Nilai Advance','',
     '<div class="grid g2">'+fMoney('advanceAwal','Nilai ADVANCE Awal','200.000')+'</div>'+
@@ -5729,126 +5780,62 @@ html[data-theme="dark"] .hero-dash,html[data-theme="dark"] .g-hero{background:
 <style>
 .clr-import-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0 10px;padding:13px 14px;border:1px dashed var(--field);border-radius:12px;background:var(--tint)}
 .clr-import-copy{display:grid;gap:4px}.clr-import-copy b{font-size:12px;color:var(--ink)}.clr-import-copy small{font-size:11px;color:var(--muted);line-height:1.45}
-.clr-import-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clr-import-btn{cursor:pointer}.clr-import-btn input{display:none}.clr-template-btn{font-size:12px}
+.clr-import-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clr-import-btn{cursor:pointer}.clr-import-status{display:none;flex-basis:100%;font-size:11px;line-height:1.4;color:var(--muted);padding-top:2px}.clr-import-status.on{display:block}.clr-import-status.error{color:#a83232}.clr-import-status.success{color:#206a46}.clr-template-btn{font-size:12px}
 @media(max-width:680px){.clr-import-box{align-items:flex-start}.clr-import-actions{width:100%}.clr-import-actions .btn{flex:1;justify-content:center}}
 </style>
-<script id="hrb-clearance-excel-import">
+<script id="hrb-clearance-excel-import-v2">
 (function(){
+  function setStatus(message,kind){var el=document.getElementById('clearanceImportStatus');if(!el)return;el.textContent=message||'';el.className='clr-import-status'+(message?' on':'')+(kind?' '+kind:'');}
   function csvRows(text){
-    text=String(text||'').replace(/^\uFEFF/,'');
-    var first=(text.split(/\r?\n/,1)[0]||''), commas=(first.match(/,/g)||[]).length, semis=(first.match(/;/g)||[]).length, sep=semis>commas?';':',';
+    text=String(text||'').replace(/^\uFEFF/,'');var first=(text.split(/\r?\n/,1)[0]||''),commas=(first.match(/,/g)||[]).length,semis=(first.match(/;/g)||[]).length,sep=semis>commas?';':',';
     var rows=[],row=[],cell='',quoted=false;
-    for(var i=0;i<text.length;i++){
-      var c=text[i];
-      if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
-      else if(c===sep&&!quoted){row.push(cell);cell='';}
-      else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}
-      else cell+=c;
-    }
-    if(cell.length||row.length){row.push(cell);rows.push(row);}
-    return rows;
+    for(var i=0;i<text.length;i++){var c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===sep&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
+    if(cell.length||row.length){row.push(cell);rows.push(row);}return rows;
   }
-  function u16(v,o){return v.getUint16(o,true)} function u32(v,o){return v.getUint32(o,true)}
+  function u16(v,o){return v.getUint16(o,true)}function u32(v,o){return v.getUint32(o,true)}
   async function unzipEntry(bytes,name){
     var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),end=-1;
     for(var i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(dv,i)===0x06054b50){end=i;break;}
-    if(end<0)throw Error('File Excel tidak memiliki struktur .xlsx yang valid.');
-    var n=u16(dv,end+10),p=u32(dv,end+16),found=null;
-    for(var k=0;k<n;k++){
-      if(u32(dv,p)!==0x02014b50)throw Error('Daftar file Excel tidak dapat dibaca.');
-      var method=u16(dv,p+10),size=u32(dv,p+20),nl=u16(dv,p+28),el=u16(dv,p+30),cl=u16(dv,p+32),lo=u32(dv,p+42);
-      var fname=new TextDecoder().decode(bytes.slice(p+46,p+46+nl));
-      if(fname===name){found={method:method,size:size,local:lo};break;}
-      p+=46+nl+el+cl;
-    }
-    if(!found)return null;
-    var ln=u16(dv,found.local+26),le=u16(dv,found.local+28),start=found.local+30+ln+le,packed=bytes.slice(start,start+found.size);
-    if(found.method===0)return packed;
-    if(found.method!==8)throw Error('Jenis kompresi Excel ini belum didukung.');
-    if(typeof DecompressionStream==='undefined')throw Error('Browser ini belum mendukung pembacaan .xlsx. Simpan file sebagai CSV UTF-8 dari Excel, lalu impor kembali.');
-    try{return new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}
-    catch(e){throw Error('Isi Excel tidak dapat dibuka. Pastikan file berformat .xlsx, bukan .xls.');}
+    if(end<0)throw Error('File tidak terbaca sebagai Excel .xlsx.');var n=u16(dv,end+10),p=u32(dv,end+16),found=null;
+    for(var k=0;k<n;k++){if(p+46>bytes.length||u32(dv,p)!==0x02014b50)throw Error('Struktur arsip Excel tidak valid.');var method=u16(dv,p+10),size=u32(dv,p+20),nl=u16(dv,p+28),el=u16(dv,p+30),cl=u16(dv,p+32),lo=u32(dv,p+42),fname=new TextDecoder().decode(bytes.slice(p+46,p+46+nl));if(fname===name){found={method:method,size:size,local:lo};break;}p+=46+nl+el+cl;}
+    if(!found)return null;var ln=u16(dv,found.local+26),le=u16(dv,found.local+28),packed=bytes.slice(found.local+30+ln+le,found.local+30+ln+le+found.size);
+    if(found.method===0)return packed;if(found.method!==8)throw Error('Kompresi pada file Excel ini belum didukung.');if(typeof DecompressionStream==='undefined')throw Error('Browser ini belum mendukung pembacaan .xlsx. Simpan sebagai CSV UTF-8 dari Excel.');
+    try{return new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}catch(e){throw Error('File .xlsx tidak dapat dibuka. Pastikan file tidak rusak dan bukan format .xls lama.');}
   }
-  function xml(bytes){var d=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');if(d.querySelector('parsererror'))throw Error('Struktur data Excel tidak terbaca.');return d;}
+  function parseXML(bytes){if(!bytes)throw Error('Bagian penting file Excel tidak ditemukan.');var d=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');if(d.querySelector('parsererror'))throw Error('Isi Excel tidak dapat dibaca.');return d;}
+  function xmlPath(base,target){var raw=(target.charAt(0)==='/'?target.slice(1):(base?base+'/'+target:target)).split('/'),out=[];raw.forEach(function(x){if(!x||x==='.')return;if(x==='..')out.pop();else out.push(x);});return out.join('/');}
   function colIndex(ref){var s=(String(ref).match(/[A-Z]+/i)||['A'])[0].toUpperCase(),n=0;for(var i=0;i<s.length;i++)n=n*26+s.charCodeAt(i)-64;return n-1;}
   async function xlsxRows(file){
-    var bytes=new Uint8Array(await file.arrayBuffer()),wb=xml(await unzipEntry(bytes,'xl/workbook.xml')),rels=xml(await unzipEntry(bytes,'xl/_rels/workbook.xml.rels'));
-    var sheet=wb.getElementsByTagName('sheet')[0];if(!sheet)throw Error('Lembar kerja kosong.');
-    var rid=sheet.getAttribute('r:id')||sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
-    var rel=Array.from(rels.getElementsByTagName('Relationship')).find(function(x){return x.getAttribute('Id')===rid;});
-    if(!rel)throw Error('Lembar kerja pertama tidak dapat ditemukan.');
-    var target=rel.getAttribute('Target').replace(/^\/+/,''),sheetPath=target.indexOf('xl/')===0?target:'xl/'+target;
-    var sheetXml=xml(await unzipEntry(bytes,sheetPath));if(!sheetXml)throw Error('Isi lembar kerja pertama tidak ditemukan.');
-    var shared=[],ss=await unzipEntry(bytes,'xl/sharedStrings.xml');
-    if(ss){var sx=xml(ss);shared=Array.from(sx.getElementsByTagName('si')).map(function(si){return Array.from(si.getElementsByTagName('t')).map(function(t){return t.textContent;}).join('');});}
-    return Array.from(sheetXml.getElementsByTagName('row')).map(function(row){
-      var cells=[];Array.from(row.getElementsByTagName('c')).forEach(function(c){
-        var idx=colIndex(c.getAttribute('r')),type=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],value=v?v.textContent:'';
-        if(type==='s')value=shared[Number(value)]||'';else if(type==='inlineStr')value=Array.from(c.getElementsByTagName('t')).map(function(t){return t.textContent;}).join('');
-        cells[idx]=value;
-      });return cells;
-    });
+    var bytes=new Uint8Array(await file.arrayBuffer()),wb=parseXML(await unzipEntry(bytes,'xl/workbook.xml')),rels=parseXML(await unzipEntry(bytes,'xl/_rels/workbook.xml.rels')),sheet=wb.getElementsByTagName('sheet')[0];
+    if(!sheet)throw Error('Lembar kerja Excel kosong.');var rid=sheet.getAttribute('r:id')||sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rel=Array.from(rels.getElementsByTagName('Relationship')).find(function(x){return x.getAttribute('Id')===rid;});
+    if(!rel)throw Error('Lembar kerja pertama tidak dapat ditemukan.');var sheetPath=xmlPath('xl',rel.getAttribute('Target')),sx=parseXML(await unzipEntry(bytes,sheetPath)),shared=[],ss=await unzipEntry(bytes,'xl/sharedStrings.xml');
+    if(ss){var sd=parseXML(ss);shared=Array.from(sd.getElementsByTagName('si')).map(function(si){return Array.from(si.getElementsByTagName('t')).map(function(t){return t.textContent;}).join('');});}
+    return Array.from(sx.getElementsByTagName('row')).map(function(row){var cells=[];Array.from(row.getElementsByTagName('c')).forEach(function(c){var idx=colIndex(c.getAttribute('r')),type=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],value=v?v.textContent:'';if(type==='s')value=shared[Number(value)]||'';else if(type==='inlineStr')value=Array.from(c.getElementsByTagName('t')).map(function(t){return t.textContent;}).join('');cells[idx]=value;});return cells;});
   }
-  function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/[._\s-]+/g,'').replace(/[àáâä]/g,'a').replace(/[èéêë]/g,'e');}
-  function headerMap(rows){
-    for(var r=0;r<Math.min(rows.length,20);r++){
-      var h=rows[r].map(norm),date=h.findIndex(function(x){return x==='tanggal'||x==='date'||x.indexOf('tanggal')>=0;}),
-      desc=h.findIndex(function(x){return ['keterangan','description','deskripsi','uraian'].some(function(k){return x.indexOf(k)>=0;});}),
-      amount=h.findIndex(function(x){return ['total','nominal','amount','jumlah'].some(function(k){return x===k||x.indexOf(k)>=0;});});
-      if(date>=0&&desc>=0&&amount>=0)return {row:r,date:date,desc:desc,amount:amount,acc:h.findIndex(function(x){return ['acccod','acccode','accountcode','kodeakun','akun'].indexOf(x)>=0;})};
-    }
-    throw Error('Judul kolom belum cocok. Gunakan kolom Tanggal, Keterangan, Total; Acc.Cod opsional.');
-  }
+  function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/[._\s-]+/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function headerMap(rows){for(var r=0;r<Math.min(rows.length,30);r++){var h=rows[r].map(norm),date=h.findIndex(function(x){return ['tanggal','date'].indexOf(x)>=0||x.indexOf('tanggal')>=0;}),desc=h.findIndex(function(x){return ['keterangan','description','deskripsi','uraian'].some(function(k){return x.indexOf(k)>=0;});}),amount=h.findIndex(function(x){return ['total','nominal','amount','jumlah'].some(function(k){return x===k||x.indexOf(k)>=0;});});if(date>=0&&desc>=0&&amount>=0)return {row:r,date:date,desc:desc,amount:amount,acc:h.findIndex(function(x){return ['acccod','acccode','accountcode','kodeakun','akun'].indexOf(x)>=0;});}}throw Error('Kolom tidak dikenali. Gunakan judul: Date, Acc.Cod, Description, Total.');}
   function validDate(y,m,d){var dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?dt.toISOString().slice(0,10):'';}
-  function dateISO(v){
-    if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
-    var s=String(v==null?'':v).trim();if(!s)return '';
-    if(/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(s)){var a=s.split(/[\/.-]/),d=+a[0],m=+a[1],y=+a[2];if(y<100)y+=y<50?2000:1900;return validDate(y,m,d);}
-    if(/^\d{8}$/.test(s))return validDate(+s.slice(0,4),+s.slice(4,6),+s.slice(6,8));
-    if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
-    if(/^\d+(\.\d+)?$/.test(s)){var serial=Number(s);if(serial>20000&&serial<100000){var dt=new Date(Date.UTC(1899,11,30)+Math.round(serial*86400000));return dt.toISOString().slice(0,10);}}
-    var parsed=new Date(s);return isNaN(parsed)?'':parsed.toISOString().slice(0,10);
+  function dateISO(v){var s=String(v==null?'':v).trim();if(!s)return '';if(/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(s)){var a=s.split(/[\/.-]/),d=+a[0],m=+a[1],y=+a[2];if(y<100)y+=y<50?2000:1900;return validDate(y,m,d);}if(/^\d{8}$/.test(s))return validDate(+s.slice(0,4),+s.slice(4,6),+s.slice(6,8));if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);if(/^\d+(\.\d+)?$/.test(s)){var serial=Number(s);if(serial>20000&&serial<100000)return new Date(Date.UTC(1899,11,30)+Math.round(serial*86400000)).toISOString().slice(0,10);}var dte=new Date(s);return isNaN(dte)?'':dte.toISOString().slice(0,10);}
+  function amountNum(v){if(typeof v==='number')return isFinite(v)?v:NaN;var s=String(v==null?'':v).trim();if(!s)return NaN;var neg=/^\s*-|\(.*\)/.test(s);s=s.replace(/[^\d.,]/g,'');if(!s)return NaN;var dot=s.lastIndexOf('.'),comma=s.lastIndexOf(',');if(dot>=0&&comma>=0){if(dot>comma)s=s.replace(/,/g,'');else s=s.replace(/\./g,'').replace(',','.');}else if(comma>=0){var tail=s.length-comma-1;s=tail===3?s.replace(/,/g,''):s.replace(',','.');}else if(dot>=0&&/\.\d{3}(\.|$)/.test(s))s=s.replace(/\./g,'');var n=Number(s);return isFinite(n)?(neg?-Math.abs(n):n):NaN;}
+  function importRows(rows){var map=headerMap(rows),out=[],bad=0;for(var i=map.row+1;i<rows.length;i++){var r=rows[i]||[],date=dateISO(r[map.date]),desc=String(r[map.desc]||'').trim(),raw=r[map.amount],amount=amountNum(raw);if(!date&&!desc&&(raw==null||String(raw).trim()===''))continue;if(!date||!desc||!isFinite(amount)){bad++;continue;}out.push({date:date,acc:map.acc>=0?String(r[map.acc]||'').trim():'',desc:desc,amount:amount});}if(!out.length)throw Error('Tidak ada baris lengkap. Isi Date, Description, dan Total pada lembar pertama.');return {items:out,skipped:bad};}
+  function inlineCell(ref,value,style){return '<c r="'+ref+'" t="inlineStr" s="'+style+'"><is><t>'+xlEsc(value)+'</t></is></c>';}
+  function makeTemplate(){
+    var main='http://schemas.openxmlformats.org/spreadsheetml/2006/main',office='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+    var types='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+    var root='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    var book='<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="'+main+'" xmlns:r="'+office+'"><sheets><sheet name="Rincian Clearance" sheetId="1" r:id="rId1"/><sheet name="Petunjuk" sheetId="2" r:id="rId2"/></sheets></workbook>';
+    var bookRels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+office+'/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+office+'/styles" Target="styles.xml"/></Relationships>';
+    var styles='<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="'+main+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;[Red](#,##0)"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F3D35"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD8E0DC"/></left><right style="thin"><color rgb="FFD8E0DC"/></right><top style="thin"><color rgb="FFD8E0DC"/></top><bottom style="thin"><color rgb="FFD8E0DC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="14" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var header='<row r="1" ht="26" customHeight="1">'+inlineCell('A1','Date',1)+inlineCell('B1','Acc.Cod',1)+inlineCell('C1','Description',1)+inlineCell('D1','Total',1)+'</row>',body='';
+    for(var r=2;r<=51;r++)body+='<row r="'+r+'"><c r="A'+r+'" s="2"/><c r="B'+r+'" s="4"/><c r="C'+r+'" s="4"/><c r="D'+r+'" s="3"/></row>';
+    var sheet1='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="'+main+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="17" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="48" customWidth="1"/><col min="4" max="4" width="20" customWidth="1"/></cols><sheetData>'+header+body+'</sheetData><autoFilter ref="A1:D51"/></worksheet>';
+    var guide='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="'+main+'"><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetData><row r="1">'+inlineCell('A1','Petunjuk impor Clearance Advance & Reimbursement',1)+'</row><row r="2">'+inlineCell('A2','Isi data pada lembar Rincian Clearance. Jangan ubah judul kolom.',0)+'</row><row r="3">'+inlineCell('A3','Date: tanggal pengeluaran, format Excel atau dd/mm/yyyy.',0)+'</row><row r="4">'+inlineCell('A4','Acc.Cod: kode akun (opsional).',0)+'</row><row r="5">'+inlineCell('A5','Description: keterangan pengeluaran.',0)+'</row><row r="6">'+inlineCell('A6','Total: nominal angka tanpa mengetik Rp.',0)+'</row><row r="7">'+inlineCell('A7','Simpan sebagai .xlsx lalu pilih Import Excel pada form Clearance.',0)+'</row></sheetData><cols><col min="1" max="1" width="88" customWidth="1"/></cols></worksheet>';
+    var blob=xlZip([{name:'[Content_Types].xml',data:types},{name:'_rels/.rels',data:root},{name:'xl/workbook.xml',data:book},{name:'xl/_rels/workbook.xml.rels',data:bookRels},{name:'xl/worksheets/sheet1.xml',data:sheet1},{name:'xl/worksheets/sheet2.xml',data:guide},{name:'xl/styles.xml',data:styles}]),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Import_Clearance_HRB_CoRe.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
   }
-  function amountNum(v){
-    if(typeof v==='number')return isFinite(v)?v:NaN;
-    var s=String(v==null?'':v).trim();if(!s)return NaN;
-    var neg=/^\s*-|\(.*\)/.test(s);s=s.replace(/[^\d.,]/g,'');if(!s)return NaN;
-    var dot=s.lastIndexOf('.'),comma=s.lastIndexOf(',');
-    if(dot>=0&&comma>=0){if(dot>comma)s=s.replace(/,/g,'');else s=s.replace(/\./g,'').replace(',','.');}
-    else if(comma>=0){var tail=s.length-comma-1;s=tail===3?s.replace(/,/g,''):s.replace(',','.');}
-    else if(dot>=0&&/\.\d{3}(\.|$)/.test(s))s=s.replace(/\./g,'');
-    var n=Number(s);return isFinite(n)?(neg?-Math.abs(n):n):NaN;
-  }
-  function importRows(rows){
-    var map=headerMap(rows),out=[],bad=0;
-    for(var i=map.row+1;i<rows.length;i++){
-      var r=rows[i]||[],date=dateISO(r[map.date]),desc=String(r[map.desc]||'').trim(),raw=r[map.amount],amount=amountNum(raw);
-      if(!date&&!desc&&(raw==null||String(raw).trim()===''))continue;
-      if(!date||!desc||!isFinite(amount)){bad++;continue;}
-      out.push({date:date,acc:map.acc>=0?String(r[map.acc]||'').trim():'',desc:desc,amount:amount});
-    }
-    if(!out.length)throw Error('Tidak ada baris lengkap yang dapat diimpor. Periksa Tanggal, Keterangan, dan Total.');
-    return {items:out,skipped:bad};
-  }
-  function downloadTemplate(){
-    var blob=new Blob(['\uFEFFTanggal,Keterangan,Total,Acc.Cod\r\n'],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='Template_Import_Clearance_HRB_CoRe.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-  }
-  document.addEventListener('click',function(e){var b=e.target.closest('#clearanceTemplateBtn');if(b){e.preventDefault();downloadTemplate();}});
-  document.addEventListener('change',async function(e){
-    var input=e.target;if(!input||input.id!=='clearanceImportFile')return;
-    var file=input.files&&input.files[0];if(!file)return;
-    try{
-      var ext=(file.name.split('.').pop()||'').toLowerCase(),rows;
-      if(ext==='csv')rows=csvRows(await file.text());else if(ext==='xlsx')rows=await xlsxRows(file);else throw Error('Pilih file .xlsx atau .csv.');
-      var result=importRows(rows),doc=cur();if(!doc||kind(doc.def)!=='clearance')throw Error('Buka form Clearance Advance & Reimbursement terlebih dahulu.');
-      flush();
-      var existing=(doc.state.items||[]).some(function(x){return x.date||x.acc||x.desc||Number(x.amount)!==0;});
-      if(existing&&!window.confirm('Rincian saat ini sudah berisi data. Klik OK untuk mengganti seluruh rincian dengan data dari Excel. Klik Batal untuk membatalkan impor.'))return;
-      doc.state.items=result.items;commit();renderForm(false);renderPrint();
-      toast(result.items.length+' baris berhasil diimpor'+(result.skipped?' · '+result.skipped+' baris kosong/tidak lengkap dilewati':''));
-    }catch(err){toast(err&&err.message?err.message:'File Excel tidak dapat diproses.');}
-    finally{input.value='';}
+  document.addEventListener('click',function(e){if(e.target.closest('#clearanceTemplateBtn')){e.preventDefault();makeTemplate();return;}if(e.target.closest('#clearanceImportBtn')){e.preventDefault();var input=document.getElementById('clearanceImportFile');if(input)input.click();}});
+  document.addEventListener('change',async function(e){var input=e.target;if(!input||input.id!=='clearanceImportFile')return;var file=input.files&&input.files[0];if(!file)return;setStatus('Membaca '+file.name+'…');
+    try{var ext=(file.name.split('.').pop()||'').toLowerCase(),rows;if(ext==='csv')rows=csvRows(await file.text());else if(ext==='xlsx')rows=await xlsxRows(file);else throw Error('Pilih file .xlsx atau .csv. Format .xls lama belum didukung.');var result=importRows(rows),doc=cur();if(!doc||kind(doc.def)!=='clearance')throw Error('Buka form Clearance Advance & Reimbursement terlebih dahulu.');flush();var existing=(doc.state.items||[]).some(function(x){return x.date||x.acc||x.desc||Number(x.amount)!==0;});if(existing&&!window.confirm('Rincian saat ini sudah berisi data. Klik OK untuk mengganti rincian dengan isi file. Klik Batal untuk membatalkan impor.')){setStatus('Impor dibatalkan. Rincian lama tetap tersimpan.');return;}doc.state.items=result.items;commit();renderForm(false);renderPrint();setStatus(result.items.length+' baris berhasil diimpor'+(result.skipped?' · '+result.skipped+' baris kosong/tidak lengkap dilewati':''),'success');toast(result.items.length+' baris berhasil diimpor');}
+    catch(err){var message=err&&err.message?err.message:'File tidak dapat diproses.';setStatus('Impor gagal: '+message,'error');toast('Impor gagal. Lihat pesan di bagian impor.');}finally{input.value='';}
   });
 })();
 </script>
