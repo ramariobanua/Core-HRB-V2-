@@ -2747,7 +2747,7 @@ function formClearance(){
   sec('Tabel Clearance','Isi rincian pengeluaran; nomor urut dibuat otomatis di dokumen.',
     '<div class="rows-head r-clr"><span>Date <i>contoh : 10-06-2026</i></span><span>Acc.Cod</span><span>Description</span><span>Total &nbsp;<i>contoh : 200.000</i></span><span></span></div>'+
     rows+
-    '<div class="clr-import-box"><div class="clr-import-copy"><b>Isi rincian sekaligus dari Excel</b><small>Kolom wajib: Date, Description, Total. Acc.Cod opsional.</small></div><div class="clr-import-actions"><button class="btn soft clr-import-btn" type="button" id="clearanceImportBtn">'+ICON.file+' Import Excel (.xlsx / .csv)</button><input hidden id="clearanceImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><button class="btn clr-template-btn" type="button" id="clearanceTemplateBtn">Unduh template Excel</button></div><div id="clearanceImportStatus" class="clr-import-status" role="status" aria-live="polite"></div></div>'+
+    '<div class="clr-import-box"><div class="clr-import-copy"><b>Isi rincian sekaligus dari Excel</b><small>Kolom wajib: Date, Description, Total. Acc.Cod opsional.</small></div><div class="clr-import-actions"><button class="btn soft clr-import-btn" type="button" id="clearanceImportBtn" onclick="return window.hrbClearancePickFile(event)">'+ICON.file+' Import Excel (.xlsx / .csv)</button><input hidden id="clearanceImportFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onchange="window.hrbClearanceFileChanged(this,event)"><button class="btn clr-template-btn" type="button" id="clearanceTemplateBtn" onclick="return window.hrbClearanceDownloadTemplate(event)">Unduh template Excel</button></div><div id="clearanceImportStatus" class="clr-import-status" role="status" aria-live="polite"></div></div>'+
     '<button class="btn soft add-row" type="button" data-action="add-item">'+ICON.plus+' Tambah baris</button>')+
   sec('Nilai Advance','',
     '<div class="grid g2">'+fMoney('advanceAwal','Nilai ADVANCE Awal','200.000')+'</div>'+
@@ -3307,7 +3307,7 @@ setInterval(updateWITAClock,1000);
 
 function renderEmpty(){
   elContent.innerHTML='<div class="hrb-dashboard">'+
-    '<section class="hero-dash"><div class="hero-kicker">SELAMAT DATANG DI</div><h2>HRB CoRe<span>Corporate Repository</span></h2><p>Satu pintu untuk pembuatan dan pengelolaan dokumen perusahaan PT. Hutan Rindang Banua. Lebih rapi, lebih cepat, dan tetap menggunakan format dokumen yang sudah berlaku.</p><div class="home-search-panel">  <div class="home-search-wrap">    <div class="home-search-box">      <span class="home-search-icon">'+ICON.search+'</span>      <input id="homeGlobalSearch" class="home-search-input" type="search" autocomplete="off" placeholder="Cari dokumen, nomor, vendor, pemohon, atau kata kunci...">      <button class="home-search-btn" type="button" data-home="search">Cari</button>    </div>    <div class="home-search-results" id="homeSearchResults" hidden></div>  </div>  <div class="home-search-tags"><span>Pencarian populer:</span>    <button type="button" data-home-query="BAP">BAP</button><button type="button" data-home-query="Advance">Advance</button>    <button type="button" data-home-query="Payment">Pembayaran</button><button type="button" data-home-query="Kompos">Kompos</button>    <button type="button" data-home-query="MPTS">MPTS</button><button type="button" data-home-query="PO">PO</button>  </div></div><div class="hero-values"><div class="hero-value">'+ICON.listcheck+'<b>Rapi</b>Dokumen terorganisir</div><div class="hero-value">'+ICON.zap+'<b>Efisien</b>Proses lebih cepat</div><div class="hero-value">'+ICON.shield+'<b>Aman</b>Data tetap terjaga</div><div class="hero-value">'+ICON.route+'<b>Terintegrasi</b>Satu sistem dokumen</div></div></section>'+
+    '<section class="hero-dash"><div class="hero-kicker">SELAMAT DATANG DI</div><div class="home-xmas-tree" aria-hidden="true"></div><h2>HRB CoRe<span>Corporate Repository</span></h2><p>Satu pintu untuk pembuatan dan pengelolaan dokumen perusahaan PT. Hutan Rindang Banua. Lebih rapi, lebih cepat, dan tetap menggunakan format dokumen yang sudah berlaku.</p><div class="home-search-panel">  <div class="home-search-wrap">    <div class="home-search-box">      <span class="home-search-icon">'+ICON.search+'</span>      <input id="homeGlobalSearch" class="home-search-input" type="search" autocomplete="off" placeholder="Cari dokumen, nomor, vendor, pemohon, atau kata kunci...">      <button class="home-search-btn" type="button" data-home="search">Cari</button>    </div>    <div class="home-search-results" id="homeSearchResults" hidden></div>  </div>  <div class="home-search-tags"><span>Pencarian populer:</span>    <button type="button" data-home-query="BAP">BAP</button><button type="button" data-home-query="Advance">Advance</button>    <button type="button" data-home-query="Payment">Pembayaran</button><button type="button" data-home-query="Kompos">Kompos</button>    <button type="button" data-home-query="MPTS">MPTS</button><button type="button" data-home-query="PO">PO</button>  </div></div><div class="hero-values"><div class="hero-value">'+ICON.listcheck+'<b>Rapi</b>Dokumen terorganisir</div><div class="hero-value">'+ICON.zap+'<b>Efisien</b>Proses lebih cepat</div><div class="hero-value">'+ICON.shield+'<b>Aman</b>Data tetap terjaga</div><div class="hero-value">'+ICON.route+'<b>Terintegrasi</b>Satu sistem dokumen</div></div></section>'+
     '<div class="dash-stats"><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form Tersedia</small><b>'+Object.keys(DOCS).length+'</b><small>Finance, Pengajuan, Penerimaan & HRGA</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Dokumen Penerimaan</small><b>'+CATEGORIES.find(function(c){return c.id==='penerimaan';}).docs.length+'</b><small>Form BAP penerimaan tersedia</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form Keuangan</small><b>'+CATEGORIES.find(function(c){return c.id==='finance';}).docs.length+'</b><small>Advance, Payment, Checklist & lainnya</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Dokumen Pengajuan</small><b>'+CATEGORIES.find(function(c){return c.id==='pengajuan';}).docs.length+'</b><small>Dokumen pengajuan tersedia</small></div><div class="stat-card" role="button" tabindex="0" title="Buka menu form"><small>Form HRGA</small><b>'+((CATEGORIES.find(function(c){return c.id==='hrga';})||{docs:[]}).docs.length)+'</b><small>Form HRGA tersedia</small></div></div>'+
     homeLinksHtml()+'<section class="quick-card"><div class="quick-head"><h3>'+ICON.zap+'Akses Cepat</h3><span>Seluruh form utama HRB CoRe</span></div><div class="quick-grid">'+
       CATEGORIES.reduce(function(html,cat){ return html+cat.docs.map(function(doc){ return '<button class="quick-doc" type="button" data-action="open-doc" data-doc="'+doc.id+'">'+(ICON[doc.icon]||ICON.file)+esc(doc.title)+'</button>'; }).join(''); },'')+
@@ -5832,11 +5832,77 @@ html[data-theme="dark"] .hero-dash,html[data-theme="dark"] .g-hero{background:
     var guide='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="'+main+'"><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetData><row r="1">'+inlineCell('A1','Petunjuk impor Clearance Advance & Reimbursement',1)+'</row><row r="2">'+inlineCell('A2','Isi data pada lembar Rincian Clearance. Jangan ubah judul kolom.',0)+'</row><row r="3">'+inlineCell('A3','Date: tanggal pengeluaran, format Excel atau dd/mm/yyyy.',0)+'</row><row r="4">'+inlineCell('A4','Acc.Cod: kode akun (opsional).',0)+'</row><row r="5">'+inlineCell('A5','Description: keterangan pengeluaran.',0)+'</row><row r="6">'+inlineCell('A6','Total: nominal angka tanpa mengetik Rp.',0)+'</row><row r="7">'+inlineCell('A7','Simpan sebagai .xlsx lalu pilih Import Excel pada form Clearance.',0)+'</row></sheetData><cols><col min="1" max="1" width="88" customWidth="1"/></cols></worksheet>';
     var blob=xlZip([{name:'[Content_Types].xml',data:types},{name:'_rels/.rels',data:root},{name:'xl/workbook.xml',data:book},{name:'xl/_rels/workbook.xml.rels',data:bookRels},{name:'xl/worksheets/sheet1.xml',data:sheet1},{name:'xl/worksheets/sheet2.xml',data:guide},{name:'xl/styles.xml',data:styles}]),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Import_Clearance_HRB_CoRe.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
   }
-  document.addEventListener('click',function(e){if(e.target.closest('#clearanceTemplateBtn')){e.preventDefault();makeTemplate();return;}if(e.target.closest('#clearanceImportBtn')){e.preventDefault();var input=document.getElementById('clearanceImportFile');if(input)input.click();}});
-  document.addEventListener('change',async function(e){var input=e.target;if(!input||input.id!=='clearanceImportFile')return;var file=input.files&&input.files[0];if(!file)return;setStatus('Membaca '+file.name+'…');
+  window.hrbClearancePickFile=function(e){if(e){e.preventDefault();e.stopImmediatePropagation();}var input=document.getElementById('clearanceImportFile');if(input){input.value='';input.click();}return false;};
+  window.hrbClearanceDownloadTemplate=function(e){if(e){e.preventDefault();e.stopImmediatePropagation();}try{makeTemplate();setStatus('Template Excel berhasil dibuat.','success');}catch(err){setStatus('Template gagal dibuat: '+(err&&err.message||err),'error');}return false;};
+  window.hrbClearanceFileChanged=async function(input,e){if(e)e.stopImmediatePropagation();var file=input&&input.files&&input.files[0];if(!file)return;setStatus('Membaca '+file.name+'…');
     try{var ext=(file.name.split('.').pop()||'').toLowerCase(),rows;if(ext==='csv')rows=csvRows(await file.text());else if(ext==='xlsx')rows=await xlsxRows(file);else throw Error('Pilih file .xlsx atau .csv. Format .xls lama belum didukung.');var result=importRows(rows),doc=cur();if(!doc||kind(doc.def)!=='clearance')throw Error('Buka form Clearance Advance & Reimbursement terlebih dahulu.');flush();var existing=(doc.state.items||[]).some(function(x){return x.date||x.acc||x.desc||Number(x.amount)!==0;});if(existing&&!window.confirm('Rincian saat ini sudah berisi data. Klik OK untuk mengganti rincian dengan isi file. Klik Batal untuk membatalkan impor.')){setStatus('Impor dibatalkan. Rincian lama tetap tersimpan.');return;}doc.state.items=result.items;commit();renderForm(false);renderPrint();setStatus(result.items.length+' baris berhasil diimpor'+(result.skipped?' · '+result.skipped+' baris kosong/tidak lengkap dilewati':''),'success');toast(result.items.length+' baris berhasil diimpor');}
     catch(err){var message=err&&err.message?err.message:'File tidak dapat diproses.';setStatus('Impor gagal: '+message,'error');toast('Impor gagal. Lihat pesan di bagian impor.');}finally{input.value='';}
-  });
+  };
 })();
 </script>
+
+<style id="hrb-christmas-home-theme-final">
+/* Tema Natal Home yang jelas terlihat dan selaras dengan hutan HRB */
+html body #content .hero-dash{
+  isolation:isolate!important;overflow:hidden!important;
+  background:
+    radial-gradient(2px 2px at 11% 24%,rgba(255,255,255,.9) 98%,transparent 100%),
+    radial-gradient(2px 2px at 31% 68%,rgba(255,245,222,.85) 98%,transparent 100%),
+    radial-gradient(2px 2px at 53% 16%,rgba(255,255,255,.75) 98%,transparent 100%),
+    radial-gradient(2px 2px at 71% 78%,rgba(255,255,255,.85) 98%,transparent 100%),
+    radial-gradient(2px 2px at 91% 22%,rgba(255,245,222,.9) 98%,transparent 100%),
+    radial-gradient(280px 210px at 92% 0%,rgba(242,190,98,.28),transparent 75%),
+    linear-gradient(112deg,#571a2d 0%,#76253a 46%,#36533c 100%)!important;
+  border:1px solid rgba(246,211,145,.68)!important;
+  box-shadow:0 22px 55px -28px rgba(55,19,33,.76),inset 0 1px rgba(255,255,255,.18)!important;
+}
+html body #content .hero-dash::before{opacity:.17!important;mix-blend-mode:screen!important}
+html body #content .hero-dash::after{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;
+  width:auto!important;height:auto!important;border:0!important;border-radius:inherit!important;
+  z-index:2!important;pointer-events:none!important;
+  background:
+    radial-gradient(3px 3px at 18% 17%,#fff 98%,transparent 100%),
+    radial-gradient(2px 2px at 42% 53%,rgba(255,255,255,.9) 98%,transparent 100%),
+    radial-gradient(3px 3px at 63% 29%,rgba(255,249,232,.9) 98%,transparent 100%),
+    radial-gradient(2px 2px at 82% 67%,#fff 98%,transparent 100%),
+    radial-gradient(2px 2px at 96% 48%,rgba(255,255,255,.85) 98%,transparent 100%);
+  background-size:100% 100%;animation:hrbXmasSnow 12s linear infinite alternate;
+}
+html body #content .hero-dash>*{position:relative;z-index:3}
+html body #content .hero-dash .home-xmas-tree{
+  position:absolute!important;z-index:1!important;pointer-events:none!important;
+  top:24px;right:42px;width:235px;height:282px;opacity:.95;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300'%3E%3Cpath fill='%23f3c96b' d='m120 5 8 18 20 2-15 13 5 20-18-10-18 10 5-20-15-13 20-2z'/%3E%3Cpath fill='%231b4b37' stroke='%23f2d99b' stroke-opacity='.65' stroke-width='2' d='m120 38-43 57h23l-41 54h29l-49 62h122l-49-62h29l-41-54h23z'/%3E%3Cpath fill='%238d263c' d='M111 263h18v32h-18z'/%3E%3Cg fill='%23f4c66c' stroke='%23fff0c8' stroke-width='2'%3E%3Ccircle cx='105' cy='91' r='7'/%3E%3Ccircle cx='145' cy='125' r='7'/%3E%3Ccircle cx='91' cy='163' r='7'/%3E%3Ccircle cx='133' cy='188' r='7'/%3E%3Ccircle cx='111' cy='225' r='7'/%3E%3C/g%3E%3Cg fill='%23b94350' stroke='%23ffe2bd' stroke-width='2'%3E%3Ccircle cx='132' cy='78' r='6'/%3E%3Ccircle cx='111' cy='137' r='6'/%3E%3Ccircle cx='150' cy='166' r='6'/%3E%3Ccircle cx='97' cy='203' r='6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 8px 18px rgba(12,22,15,.28));animation:hrbTreeSway 6s ease-in-out infinite alternate;
+}
+html body #content .hero-dash .hero-kicker{color:#f5d88f!important;letter-spacing:.08em!important}
+html body #content .hero-dash .hero-kicker::before{content:"✦  NATAL BERSAMA HRB  ·  ";color:#ffd27a;font-weight:800}
+html body #content .hero-dash h2,html body #content .hero-dash h2 span{color:#fff!important}
+html body #content .hero-dash h2{text-shadow:0 2px 24px rgba(25,12,20,.34)!important}
+html body #content .hero-dash h2 span{color:rgba(255,245,229,.8)!important}
+html body #content .hero-dash p{color:rgba(255,248,237,.93)!important}
+html body #content .hero-dash .hero-value{border-left-color:rgba(246,211,145,.44)!important;color:rgba(255,247,235,.8)!important}
+html body #content .hero-dash .hero-value b{color:#fff!important}
+html body #content .hero-dash .hero-value svg.i{background:rgba(245,198,109,.18)!important;color:#f5c66d!important}
+@keyframes hrbXmasSnow{from{background-position:0 -18px,0 -32px,0 -12px,0 -24px,0 -16px}to{background-position:0 28px,0 8px,0 34px,0 16px,0 30px}}
+@keyframes hrbTreeSway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@media(max-width:700px){html body #content .hero-dash .home-xmas-tree{right:8px;top:auto;bottom:12px;width:118px;height:150px;opacity:.58}html body #content .hero-dash::after{opacity:.68}}
+@media(prefers-reduced-motion:reduce){html body #content .hero-dash::after,html body #content .hero-dash .home-xmas-tree{animation:none!important}}
+html[data-theme="dark"] body #content .hero-dash{background:
+  radial-gradient(260px 200px at 92% 0%,rgba(221,174,88,.2),transparent 75%),
+  linear-gradient(112deg,#321925 0%,#4a2030 48%,#20372a 100%)!important}
+</style>
+<style id="hrb-xmas-force-final">
+html body #content .hero-dash{background:radial-gradient(ellipse at 82% 12%,rgba(255,211,119,.26),transparent 37%),linear-gradient(112deg,#551629 0%,#7b2438 48%,#214735 100%)!important;border:2px solid #d9b66c!important;box-shadow:0 18px 44px rgba(72,22,39,.24),inset 0 1px rgba(255,255,255,.22)!important;color:#fff!important}
+html body #content .hero-dash::before{opacity:.12!important;mix-blend-mode:screen!important}
+html body #content .hero-dash::after{content:"❄　✦　❄　✧　❄　✦　❄"!important;display:block!important;position:absolute!important;inset:18px 24px auto auto!important;width:auto!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;color:rgba(255,249,230,.72)!important;font-size:22px!important;letter-spacing:22px!important;white-space:nowrap!important;pointer-events:none!important;z-index:2!important;animation:hrbXmasTwinkle 3.8s ease-in-out infinite alternate}
+html body #content .hero-dash .home-xmas-tree{position:absolute!important;display:block!important;z-index:1!important;right:36px!important;top:25px!important;width:225px!important;height:270px!important;opacity:.96!important;pointer-events:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300'%3E%3Cpath fill='%23f6d47e' d='m120 5 8 18 20 2-15 13 5 20-18-10-18 10 5-20-15-13 20-2z'/%3E%3Cpath fill='%231b4b37' stroke='%23f2d99b' stroke-width='2' d='m120 38-43 57h23l-41 54h29l-49 62h162l-49-62h29l-41-54h23z'/%3E%3Cpath fill='%238d263c' d='M111 263h18v32h-18z'/%3E%3Cg fill='%23f4c66c' stroke='%23fff0c8' stroke-width='2'%3E%3Ccircle cx='105' cy='91' r='7'/%3E%3Ccircle cx='145' cy='125' r='7'/%3E%3Ccircle cx='91' cy='163' r='7'/%3E%3Ccircle cx='133' cy='188' r='7'/%3E%3Ccircle cx='111' cy='225' r='7'/%3E%3C/g%3E%3Cg fill='%23b94350' stroke='%23ffe2bd' stroke-width='2'%3E%3Ccircle cx='132' cy='78' r='6'/%3E%3Ccircle cx='111' cy='137' r='6'/%3E%3Ccircle cx='150' cy='166' r='6'/%3E%3Ccircle cx='97' cy='203' r='6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 8px 18px rgba(12,22,15,.32))!important;animation:hrbTreeFloat 5s ease-in-out infinite alternate}
+html body #content .hero-dash .hero-kicker{color:#f6dda0!important}.hero-dash .hero-kicker::before{content:"✦ NATAL BERSAMA HRB · "!important;color:#ffd27a!important;font-weight:800!important}
+html body #content .hero-dash h2,html body #content .hero-dash h2 span{color:#fff!important}html body #content .hero-dash p{color:rgba(255,248,237,.94)!important}html body #content .hero-dash .hero-value{border-left-color:rgba(246,211,145,.5)!important;color:rgba(255,247,235,.82)!important}html body #content .hero-dash .hero-value b{color:#fff!important}
+@keyframes hrbXmasTwinkle{from{opacity:.42;transform:translateY(0)}to{opacity:1;transform:translateY(5px)}}@keyframes hrbTreeFloat{from{transform:translateY(2px) rotate(-1deg)}to{transform:translateY(-4px) rotate(1deg)}}
+@media(max-width:700px){html body #content .hero-dash .home-xmas-tree{right:4px!important;top:auto!important;bottom:4px!important;width:110px!important;height:135px!important;opacity:.56!important}html body #content .hero-dash::after{font-size:14px!important;letter-spacing:12px!important}}
+@media(prefers-reduced-motion:reduce){html body #content .hero-dash::after,html body #content .hero-dash .home-xmas-tree{animation:none!important}}
+html[data-theme="dark"] body #content .hero-dash{background:linear-gradient(112deg,#321925 0%,#4b2031 48%,#20372b 100%)!important}
+</style>
 </body></html>
