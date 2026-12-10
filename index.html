@@ -607,7 +607,13 @@ body.intro-on .app,body.intro-on .rimba,body.intro-brand .brand img{animation:no
 </style>
 <style id="dlStyle">
 /* v80 — jembatan HRB DashLog (Monitoring OL) */
-.dl-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dl-seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dl-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dl-seg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dl-pih,.dl-pir{display:grid;grid-template-columns:22px minmax(130px,2fr) minmax(100px,1.4fr) 64px 76px 140px 150px 36px;gap:6px;align-items:start}.dl-pih{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}.dl-pir{margin-bottom:8px}.dl-pin{font-size:12px;color:var(--muted);padding-top:10px;text-align:center}
+.dl-pim{display:flex;flex-direction:column;gap:3px}.dl-pim .chk{font-size:11.5px}.dl-pitot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px}
+.dl-sendrow{display:flex;flex-direction:column;gap:8px;margin-top:12px}.dl-sent{font-size:12.5px}.dl-g3x{margin:-6px 0 14px}
+.dl-pocard{border:1px solid var(--line,#d9e0dc);border-radius:12px;padding:12px 14px;margin:10px 0 12px;background:var(--card,#fff);font-size:12.5px}.dl-poh{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.dl-poh b{font-size:14px}.dl-poh span{color:var(--muted)}.dl-post{color:#6655c8!important;font-weight:700}
+.dl-pokv{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0}.dl-poit{margin:6px 0 0;padding-left:20px;line-height:1.55}.dl-poit em{color:var(--muted);font-style:normal}.dl-pool{margin-top:8px;padding:7px 10px;border-radius:8px;background:#159d6814;color:#0f7a50;font-weight:600}.dl-pool.warn{background:#b7791f14;color:#8a5a10}
+@media(max-width:760px){.dl-seg.c3{grid-template-columns:1fr}.dl-pih{display:none}.dl-pir{grid-template-columns:1fr 1fr;position:relative;padding:8px 40px 8px 0;border-bottom:1px dashed var(--line,#d9e0dc)}.dl-pin{display:none}.dl-pir>[data-path$='.nama'],.dl-pir>[data-path$='.spek'],.dl-pir>.dl-pim{grid-column:1/-1}.dl-pir>.btn{position:absolute;right:0;top:8px}}.dl-seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:680px){.dl-seg.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dl-segb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--field);border-radius:10px;background:var(--field-bg,#fff);color:var(--ink);padding:10px 12px;cursor:pointer;font:inherit}
 .dl-segb b{font-size:13.5px}.dl-segb small{font-size:11.5px;color:var(--muted)}
@@ -2757,7 +2763,7 @@ function formBA(){
     '<div class="grid g2">'+
       fText('company','Company')+
       fText('title','Judul Berita Acara','Berita Acara Justifikasi PO Internal')+
-      fText('noPO','Nomor PO Internal','5100000527')+
+      (s.dlMode==='po'?'':fText('noPO','Nomor PO Internal','5100000527'))+
       fMoney('nilaiPO','Nilai PO Internal','18.800.000')+
       fDate('tanggal','Tanggal Berita Acara','26-08-2026')+
       fText('vendor','Vendor yang akan ditunjuk','PT. Transcon')+
@@ -3208,13 +3214,144 @@ function dlDocSec(s,k){
   var sent=dlSent(), id='dl-ol-list', no=String(s.dlNoOL||'');
   var imSw = k==='im' ? sec('Mau bikin IM apa?','Pilih jenis Internal Memo. Perihal terisi otomatis bila masih kosong (boleh diubah). Pilihan ini tidak tercetak.',
     '<div class="dl-seg c4">'+DL.imj.map(function(o){ return '<button type="button" class="dl-segb'+(s.imJenis===o[0]?' on':'')+'" data-action="dl-imj" data-k="'+o[0]+'"><b>'+o[1]+'</b><small>'+o[2]+'</small></button>'; }).join('')+'</div>') : '';
+  if(k==='ba'){ var md=s.dlMode||'ol'; if(md!=='ol') return dlBaSeg(s)+dlBaSec(s,md); imSw=dlBaSeg(s); }
   return imSw+sec('Monitoring di HRB DashLog','<b>Tidak tercetak.</b> Isi No OL supaya dokumen ini tercatat di pengajuan OL tersebut dan progresnya bisa dimonitor user & operator SAP.',
-    '<div class="dl-hlbox"><div class="grid g2"><div class="field"><label class="lab" for="f-dlNoOL"><span>No OL</span><span class="hint">contoh : 014/OL.HRGA/HRB/11/2026</span></label>'+
+    '<div class="dl-hlbox"><div class="grid g2"><div class="field"><label class="lab" for="f-dlNoOL"><span>'+(k==='ba'?'No OL / No pengajuan PO internal':'No OL')+'</span><span class="hint">'+(k==='ba'?'contoh : 014/OL.HRGA/HRB/11/2026 · 001/PI.HRGA/HRB/12/2026 · PO.5100001234':'contoh : 014/OL.HRGA/HRB/11/2026')+'</span></label>'+
       '<input class="inp" id="f-dlNoOL" data-path="dlNoOL" type="text" autocomplete="off" list="'+id+'" placeholder="Pilih / paste No OL" value="'+esc(no)+'">'+
       '<datalist id="'+id+'">'+sent.map(function(x){ return '<option value="'+esc(x.no)+'">'+esc(x.judul||'')+'</option>'; }).join('')+'</datalist></div>'+
       '<div class="field"><label class="lab"><span>&nbsp;</span></label><div class="dl-btn2"><button type="button" class="btn dl-send-inl" data-action="dl-send">⇪ Kirim ke DashLog</button>'+dlMonLink(no.trim(),'btn dl-mon-inl')+'</div></div></div>'+
     '<div id="dlPasteCard">'+dlPasteCardHtml('doc',k)+'</div>'+
     (sent.length?'':'<p class="dl-note">Belum ada OL yang dikirim dari browser ini — paste No OL dari pop-up saat OL dikirim, atau lihat di Daftar semua OL.</p>')+'</div>');
+}
+
+/* ---------- v3.25 · BA Justifikasi tanpa OL: semua pintu PO internal lewat HRB CoRe ----------
+   ol = ada OL (lampirkan BA ke OL) · pi = PO internal belum dibuat (data SAP + barang → pengajuan NNN/PI.x) · po = PO sudah terlanjur dibuat di SAP (No PO → data dari SAP) */
+DL.bam=[['ol','Ada OL','BA dilampirkan ke OL yang sudah dikirim'],['pi','Tanpa OL · PO belum dibuat','Isi data untuk SAP Operator + daftar barang'],['po','Tanpa OL · PO sudah dibuat','Cukup No PO — data diambil dari SAP']];
+function dlBaMode(s,m){ if(!/^(ol|pi|po)$/.test(m)) m='ol'; var old=s.dlMode||'ol'; s.dlMode=m;
+  if(m==='pi'){ s.tipe='PO_INTERNAL'; if(!s.piItems||!s.piItems.length) s.piItems=[{nama:'',spek:'',qty:'',sat:'',harga:0,nomat:'',nok:false}]; if(dlBlank(s.piJenis)) s.piJenis=dlJenisLast()||'HRGA'; }
+  if(m==='po'&&dlBlank(s.piJenis)) s.piJenis=dlJenisLast()||'HRGA';
+  if(m!==old){ var no=String(s.dlNoOL||''); if((m==='ol'&&!dlNormNo(no))||(m==='pi'&&!/\/PI\./.test(no))||(m==='po'&&!/^PO\./.test(no))) s.dlNoOL=''; }
+  if(dlBlank(s.piPemohon)&&s.signers&&s.signers[0]&&!dlBlank(s.signers[0].nama)) s.piPemohon=s.signers[0].nama; }
+function dlBaSeg(s){ var m=s.dlMode||'ol';
+  return sec('Pengajuan BA ini','<b>Tidak tercetak.</b> PO internal tidak perlu OL &amp; BOQ — cukup BA Justifikasi. Pilih kondisinya supaya tercatat & termonitor di HRB DashLog.',
+    '<div class="dl-seg c3">'+DL.bam.map(function(o){ return '<button type="button" class="dl-segb'+(m===o[0]?' on':'')+'" data-action="dl-bamode" data-k="'+o[0]+'"><b>'+o[1]+'</b><small>'+o[2]+'</small></button>'; }).join('')+'</div>'); }
+function dlSelHtml(path,label,opts,val){ return '<div class="field">'+labelRow(path,label,'')+'<select class="inp" id="'+pid(path)+'" data-path="'+path+'">'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select></div>'; }
+function dlPiPeople(s,drive){
+  return '<div class="grid g2">'+dlSelHtml('piJenis','Jenis',DL.jenis.map(function(j){ return [j[0],j[1]]; }),s.piJenis||'HRGA')+fText('piPemohon','Pemohon (user) *','Nama yang meminta')+
+    fText('piDept','Departemen','HRGA')+fText('piSite','Site','Kintap')+(drive?'':fText('piEmail','Email pemohon','opsional · notifikasi progres')+fDate('piTglButuh','Tgl dibutuhkan'))+'</div>'+
+    (drive?'<div class="grid">'+fText('piDrive','Link Drive lampiran (opsional)','https://drive.google.com/… — folder BA yang sudah ttd & lampiran lain','span-all')+'</div>':'');
+}
+function dlPiItems(s){
+  var L=s.piItems||[], tot=0;
+  var rows=L.map(function(it,i){ tot+=(num(it.qty)||0)*(num(it.harga)||0);
+    return '<div class="dl-pir"><span class="dl-pin">'+(i+1)+'</span>'+
+      '<input class="inp" data-path="piItems.'+i+'.nama" type="text" autocomplete="off" placeholder="Nama barang / jasa *" value="'+esc(it.nama||'')+'">'+
+      '<input class="inp" data-path="piItems.'+i+'.spek" type="text" autocomplete="off" placeholder="Spesifikasi" value="'+esc(it.spek||'')+'">'+
+      '<input class="inp" data-path="piItems.'+i+'.qty" type="text" inputmode="decimal" autocomplete="off" placeholder="Qty" value="'+esc(it.qty==null?'':it.qty)+'">'+
+      '<input class="inp" data-path="piItems.'+i+'.sat" type="text" autocomplete="off" placeholder="Satuan" value="'+esc(it.sat||'')+'">'+
+      '<div class="money"><span>Rp</span><input class="inp" data-path="piItems.'+i+'.harga" data-type="num" inputmode="numeric" autocomplete="off" placeholder="Harga / satuan" value="'+esc(num(it.harga)?fmt(it.harga):'')+'"></div>'+
+      '<div class="dl-pim"><input class="inp" data-path="piItems.'+i+'.nomat" type="text" inputmode="numeric" autocomplete="off" placeholder="No material" value="'+esc(it.nomat||'')+'"'+(it.nok?' disabled':'')+'>'+
+      '<label class="chk"><input type="checkbox" data-path="piItems.'+i+'.nok" data-type="bool"'+(it.nok?' checked':'')+'><span>belum ada kode</span></label></div>'+
+      '<button class="btn danger-icon" type="button" tabindex="-1" data-action="dl-pidel" data-i="'+i+'" aria-label="Hapus baris '+(i+1)+'">'+ICON.trash+'</button></div>'; }).join('');
+  return sec('Barang / jasa · untuk SAP Operator','<b>Tidak tercetak.</b> Daftar yang akan dibuatkan PO. Belum punya kode material? Centang <b>belum ada kode</b> (register iMaster).',
+    '<div class="dl-pih"><span>#</span><span>Nama barang / jasa *</span><span>Spesifikasi</span><span>Qty</span><span>Satuan</span><span>Harga / satuan</span><span>No material</span><span></span></div>'+rows+
+    '<div class="dl-pitot"><button class="btn soft add-row" type="button" data-action="dl-piadd">'+ICON.plus+' Tambah barang</button><span>Total estimasi <b>Rp '+fmt(tot)+'</b></span></div>');
+}
+function dlSendBox(s,lbl){ var no=String(s.dlNoOL||'').trim();
+  return '<div class="dl-sendrow">'+(no?'<span class="dl-sent">Tercatat di DashLog: <b>'+esc(no)+'</b></span>':'')+'<div class="dl-btn2"><button type="button" class="btn dl-send-inl" data-action="dl-send">⇪ '+(no?'Kirim ulang ke DashLog':lbl)+'</button>'+
+    (no?'<a class="btn dl-mon-inl" href="'+DL.app+'#ol/'+encodeURIComponent(dlSlug(no))+'" target="_blank" rel="noopener">Buka di DashLog ↗</a>':dlMonLink('','btn dl-mon-inl'))+'</div></div>'; }
+function dlPoCard(s){ var p=s.poInfo; if(!p||!p.no) return '<p class="dl-note">Isi No PO lalu klik <b>Ambil dari SAP</b> — barang, nilai, vendor &amp; account assignment diambil dari tarikan SAP di DashLog.</p>';
+  var it=p.items||[];
+  return '<div class="dl-pocard"><div class="dl-poh"><b>PO '+esc(p.no)+'</b><span>'+esc(p.tipe||'')+'</span><span>dibuat '+esc(String(p.tgl||'').slice(0,10))+' · '+esc(String(p.oleh||'').replace(/\s*\(\d+\)\s*$/,''))+'</span>'+(p.st?'<span class="dl-post">'+esc(String(p.st).toLowerCase())+(p.posisi?' · '+esc(p.posisi):'')+'</span>':'')+'</div>'+
+    '<div class="dl-pokv"><span>Vendor <b>'+esc(String(p.vendor||'—').replace(/\s*\(\d+\)\s*$/,''))+'</b></span><span>Nilai <b>Rp '+fmt(p.nilai||0)+'</b></span><span>Account <b>'+esc(p.acct||'—')+'</b></span></div>'+
+    '<ol class="dl-poit">'+it.slice(0,8).map(function(x){ return '<li>'+esc(x.nama||'')+' <em>'+esc((x.qty==null?'':x.qty)+' '+(x.sat||''))+'</em></li>'; }).join('')+(it.length>8?'<li class="mut">+'+(it.length-8)+' item lain</li>':'')+'</ol>'+
+    (p.ol?'<div class="dl-pool">✓ PO ini sudah tercatat di <b>'+esc(p.ol)+'</b> — BA akan dilampirkan ke sana.</div>':p.pr?'<div class="dl-pool warn">PO ini dibuat dari PR '+esc(p.pr)+' — BA tetap bisa dikirim, tercatat sebagai pengajuan PR '+esc(p.pr)+'.</div>':'')+'</div>'; }
+function dlBaSec(s,m){
+  if(m==='pi') return sec('Monitoring di HRB DashLog · PO internal tanpa OL','<b>Tidak tercetak.</b> Keperluan = <b>Perihal</b>, vendor &amp; nilai = bagian <b>Informasi Berita Acara</b>. Setelah Kirim, pengajuan dapat nomor <b>NNN/PI.'+esc(s.piJenis||'HRGA')+'/HRB/MM/YYYY</b> dan termonitor di DashLog seperti OL.',
+      '<div class="dl-hlbox">'+dlPiPeople(s,false)+'<div class="grid">'+fCheck('piJasa','Pengadaan jasa')+'</div></div>')+
+    dlSapSec(s)+'<div class="dl-g3x">'+fText('budget','Alokasi budget (opsional)','mis. Budget HRGA 2026 – Maintenance')+'</div>'+dlPiItems(s)+
+    sec('Kirim ke DashLog','',dlSendBox(s,'Kirim pengajuan ke DashLog'));
+  return sec('Monitoring di HRB DashLog · PO sudah dibuat di SAP','<b>Tidak tercetak.</b> Untuk PO internal yang sudah terlanjur dibuat. BA sudah ditandatangani di kertas / PDF? Cukup isi No PO, Perihal &amp; link Drive — isi BA lain boleh dikosongkan.',
+    '<div class="dl-hlbox"><div class="grid g2"><div class="field"><label class="lab" for="f-noPO"><span>No PO internal *</span><span class="hint">dari SAP, mis. 5100002003</span></label>'+
+      '<div class="dl-paste"><input class="inp" id="f-noPO" data-path="noPO" type="text" inputmode="numeric" autocomplete="off" placeholder="51000…" value="'+esc(s.noPO||'')+'"><button type="button" class="btn primary" data-action="dl-poinfo">Ambil dari SAP</button></div></div><div></div></div>'+
+      '<div id="dlPoCard">'+dlPoCard(s)+'</div>'+dlPiPeople(s,true)+dlSendBox(s,'Kirim BA ke DashLog')+'</div>');
+}
+function dlPoInfo(manual){
+  flush(); var d=cur(); if(!d||kind(d.def)!=='ba') return Promise.resolve(null); var s=d.state, no=String(s.noPO||'').replace(/\D/g,'');
+  if(no.length<8){ if(manual) toast('Isi No PO dulu (mis. 5100002003).'); return Promise.resolve(null); }
+  if(!manual&&s.poInfo&&s.poInfo.no===no) return Promise.resolve(s.poInfo);
+  var b=document.querySelector('[data-action="dl-poinfo"]'); if(b){ b.disabled=true; b.textContent='Mengambil…'; }
+  return dlRpc('po_info',{p_no:no}).then(function(p){ if(b){ b.disabled=false; b.textContent='Ambil dari SAP'; }
+    if(!p){ s.poInfo=null; commit(); renderForm(true); toast('PO '+no+' belum ada di tarikan SAP DashLog. Cek nomornya, atau tunggu data SAP di-upload.'); return null; }
+    s.poInfo=p; s.noPO=no; var n=0;
+    if(!num(s.nilaiPO)&&p.nilai){ s.nilaiPO=p.nilai; n++; }
+    var v=String(p.vendor||'').replace(/\s*\(\d+\)\s*$/,''); if(dlBlank(s.vendor)&&v&&!/^MISCELLANEOUS$/i.test(v)){ s.vendor=v; n++; }
+    if(dlBlank(s.perihal)&&(p.items||[]).length){ s.perihal='Pengadaan '+String(p.items[0].nama||'').split(/[;,]/)[0].toLowerCase()+((p.items.length>1)?' dan lainnya':''); n++; }
+    if(p.ol) s.dlNoOL=p.ol;
+    commit(); renderForm(true); renderPrint(); toast('✓ Data PO '+no+' diambil dari SAP'+(n?' · '+n+' isian BA terisi':'')); return p; },
+    function(e){ if(b){ b.disabled=false; b.textContent='Ambil dari SAP'; } toast(e.message); return null; });
+}
+/* PO internal (PI) yang sudah dikirim → isi form dari DashLog (untuk revisi) */
+function dlLoadPI(no){
+  return dlRpc('ol_get',{p_nomor:no}).then(function(g){ if(!g) throw new Error('Pengajuan '+no+' tidak ditemukan di DashLog.');
+    var d=cur(); if(!d||kind(d.def)!=='ba') return; var s=d.state, hc=g.hc||{};
+    dlBaMode(s,'pi'); s.dlNoOL=g.nomor_ol; s.perihal=g.judul||s.perihal; s.vendor=hc.vendor||s.vendor; s.piPemohon=g.pemohon||''; s.piDept=g.dept||''; s.piSite=g.site||'';
+    s.piJenis=g.ol_jenis||(/\/PI\.(HRGA|OPS|PRJ)\//.exec(g.nomor_ol)||[])[1]||'HRGA'; s.piTglButuh=String(g.tgl_butuh||'').slice(0,10); s.piJasa=g.jenis_pr==='JASA';
+    s.acct=g.acct_assignment||''; s.fund=g.fund||''; s.costCenter=g.cost_center||''; s.glCode=g.gl_account||''; s.budget=g.alokasi_budget||'';
+    s.piItems=(g.items||[]).map(function(x){ return {nama:x.nama||'',spek:x.spek||'',qty:x.qty==null?'':String(x.qty),sat:x.sat||'',harga:+x.harga||0,nomat:x.no_material||'',nok:!!x.belum_kode}; });
+    if(!s.piItems.length) s.piItems=[{nama:'',spek:'',qty:'',sat:'',harga:0,nomat:'',nok:false}];
+    var tot=s.piItems.reduce(function(a,x){ return a+(num(x.qty)||0)*(num(x.harga)||0); },0); if(!num(s.nilaiPO)&&tot) s.nilaiPO=tot;
+    commit(); renderForm(true); renderPrint(); toast('Pengajuan '+g.nomor_ol+' dimuat — ubah lalu Kirim ulang'); });
+}
+function dlSendBA2(){
+  flush(); var d=cur(), s=d.state, m=s.dlMode, I=(s.piItems||[]).filter(function(x){ return !dlBlank(x.nama); }), miss=[];
+  if(dlBlank(s.perihal)) miss.push('Perihal (= keperluan)'); if(dlBlank(s.piPemohon)) miss.push('Pemohon');
+  if(m==='pi'){ if(dlBlank(s.vendor)) miss.push('Vendor yang akan ditunjuk (bagian Informasi BA)'); if(dlBlank(s.acct)) miss.push('Account assignment');
+    if(dlNeedCC(s)&&(dlBlank(s.costCenter)||dlBlank(s.glCode)||dlBlank(s.fund))) miss.push('Fund, cost center & G/L code');
+    if(!I.length) miss.push('Minimal 1 barang / jasa'); I.forEach(function(x,i){ if(dlBlank(x.nomat)&&!x.nok) miss.push('No material barang '+(i+1)+' (atau centang "belum ada kode")'); }); }
+  if(m==='po'&&String(s.noPO||'').replace(/\D/g,'').length<8) miss.push('No PO internal');
+  if(!dlBlank(s.piDrive)&&!/^https:\/\//i.test(String(s.piDrive).trim())) miss.push('Link Drive harus diawali https://');
+  if(miss.length){ dlDlg('<div class="dl-tag">HRB CoRe · Kirim ke DashLog</div><h3>Lengkapi dulu</h3><ul class="dl-ul">'+miss.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul><div class="dl-f"><button class="btn primary" data-dlx>Oke</button></div>'); return; }
+  if(m==='pi'&&!num(s.nilaiPO)){ var tt=I.reduce(function(x,y){ return x+(num(y.qty)||0)*(num(y.harga)||0); },0); if(tt){ s.nilaiPO=tt; commit(); renderPrint(); } }
+  var full=!dlBlank(s.latarBelakang)&&!dlBlank(s.mengusulkan), nm=dlNama()||String((s.signers&&s.signers[0]&&s.signers[0].nama)||'').trim();
+  dlDlg('<div class="dl-tag">HRB CoRe · Kirim ke DashLog</div><h3>'+(m==='pi'?'Kirim pengajuan PO internal?':'Kirim BA untuk PO '+esc(String(s.noPO).replace(/\D/g,''))+'?')+'</h3><p class="dl-p">'+
+    (m==='pi'?'Pengajuan tercatat di Monitoring OL tanpa OL &amp; BOQ — dokumen wajib cukup BA Justifikasi ini.':'PO tercatat di Monitoring OL (tanpa OL &amp; BOQ), BA Justifikasi ini dilampirkan.')+(full?' Pratinjau BA ikut terkirim.':' Isi BA belum lengkap — BA tercatat tanpa pratinjau (pakai link Drive).')+'</p>'+
+    '<div class="field"><label class="lab" for="dlNm"><span>Nama kamu</span><span class="hint">dicatat di riwayat</span></label><input class="inp" id="dlNm" value="'+esc(nm)+'" maxlength="80"></div>'+
+    '<div class="dl-err" hidden></div><div class="dl-f"><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Kirim</button></div>',
+    function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), n=ov.querySelector('#dlNm').value.trim();
+      if(n.length<2){ er.textContent='Isi nama kamu.'; er.hidden=false; return; }
+      var w=window.open('about:blank','_blank'), no=null; b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
+      var step = m==='pi' ? dlRpc('pi_kirim',{p:{nomor_ol:/\/PI\./.test(String(s.dlNoOL||''))?String(s.dlNoOL).trim():null,nama:n,keperluan:String(s.perihal).trim(),pemohon:String(s.piPemohon).trim(),email_pemohon:String(s.piEmail||'').trim(),
+          dept:s.piDept||'',site:s.piSite||'',vendor:String(s.vendor).trim(),jenis:s.piJenis||'HRGA',tglButuh:s.piTglButuh||'',jasa:!!s.piJasa,acct_assignment:s.acct,cost_center:s.costCenter||'',gl_account:s.glCode||'',fund:s.fund||'',budget:s.budget||'',
+          items:I.map(function(x){ return {nama:String(x.nama).trim(),spek:x.spek||'',qty:num(x.qty)||null,sat:x.sat||'',harga:num(x.harga)||null,no_material:x.nok?'':String(x.nomat||'').trim(),belum_kode:!!x.nok}; })}}).then(function(r){ return r.nomor_ol; })
+        : dlRpc('po_info',{p_no:String(s.noPO).replace(/\D/g,'')}).then(function(p){ if(!p) throw new Error('PO '+s.noPO+' belum ada di tarikan SAP DashLog.'); s.poInfo=p; if(p.ol) return p.ol;
+            var t=p.pr?'PR':'PO', x=p.pr||p.no;
+            return dlRpc('ol_dari_sap',{p:{t:t,no:x,nama:n,keperluan:String(s.perihal).trim(),pemohon:String(s.piPemohon).trim(),dept:s.piDept||'',site:s.piSite||'',jenis:s.piJenis||'HRGA'}}).then(function(r){ return r.nomor_ol; }); });
+      step.then(function(x){ no=x; return full?dlCapture():null; })
+        .then(function(cp){ var pl={nomor_ol:no,jenis:'BA',nomor_dokumen:String(s.noPO||'').replace(/\D/g,''),perihal:String(s.perihal||''),nama:n}; if(cp&&cp.cetak.html.length<600000){ pl.cetak=cp.cetak; pl.assets=cp.assets; } return dlRpc('ol_lampir',{p:pl}); })
+        .then(function(){ return dlBlank(s.piDrive)?null:dlRpc('ol_update',{p_nomor:no,p:{nama:n,drive:String(s.piDrive).trim()}}); })
+        .then(function(){ dlSetNama(n); dlJenisSave(s.piJenis||'HRGA'); s.dlNoOL=no; dlRemember(no,s.perihal); commit(); renderForm(true); close();
+          var u=DL.app+'#ol/'+encodeURIComponent(dlSlug(no)); if(w) w.location.href=u; else window.open(u,'_blank'); toast('✓ Tercatat di DashLog: '+no); },
+          function(e){ if(w) w.close(); er.textContent=e.message+(no?' (pengajuan '+no+' sudah tercatat — klik Kirim lagi untuk melampirkan BA)':''); if(no){ s.dlNoOL=no; commit(); } er.hidden=false; b.disabled=false; b.textContent='⇪ Kirim'; }); }; });
+}
+/* PR yang dibuat langsung di SAP (dari DashLog › PO / PR tanpa OL) → dicatat di Monitoring OL */
+function dlPrDlg(no){
+  var nm=dlNama();
+  dlDlg('<div class="dl-tag">HRB CoRe · PR tanpa OL</div><h3>Catat PR '+esc(no)+' ke Monitoring OL</h3><p class="dl-p" style="margin:0 0 8px">PR sudah dibuat langsung di SAP. Barang, nilai &amp; status diambil dari tarikan SAP — <b>tidak perlu OL &amp; BOQ</b>.</p>'+
+    '<div class="grid g2"><div class="field span-all"><label class="lab"><span>Keperluan *</span></label><input class="inp" id="prKep" maxlength="200"></div>'+
+    '<div class="field"><label class="lab"><span>Pemohon *</span></label><input class="inp" id="prPem" maxlength="80"></div><div class="field"><label class="lab"><span>Jenis</span></label><select class="inp" id="prJ">'+DL.jenis.map(function(j){ return '<option value="'+j[0]+'"'+(j[0]===(dlJenisLast()||'HRGA')?' selected':'')+'>'+j[1]+'</option>'; }).join('')+'</select></div>'+
+    '<div class="field"><label class="lab"><span>Departemen</span></label><input class="inp" id="prDept" maxlength="120"></div><div class="field"><label class="lab"><span>Site</span></label><input class="inp" id="prSite" maxlength="120"></div>'+
+    '<div class="field span-all"><label class="lab"><span>Link Drive lampiran (opsional)</span></label><input class="inp" id="prDrv" placeholder="https://drive.google.com/…"></div>'+
+    '<div class="field span-all"><label class="lab"><span>Nama kamu</span><span class="hint">dicatat di riwayat</span></label><input class="inp" id="prNm" maxlength="80" value="'+esc(nm)+'"></div></div>'+
+    '<div class="dl-err" hidden></div><div class="dl-f"><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Catat ke DashLog</button></div>',
+    function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), v=function(id){ return ov.querySelector(id).value.trim(); };
+      var m=[]; if(!v('#prKep')) m.push('keperluan'); if(v('#prPem').length<2) m.push('pemohon'); if(v('#prNm').length<2) m.push('nama kamu'); if(v('#prDrv')&&!/^https:\/\//i.test(v('#prDrv'))) m.push('link Drive (harus https://)');
+      if(m.length){ er.textContent='Lengkapi: '+m.join(', '); er.hidden=false; return; }
+      var w=window.open('about:blank','_blank'), no2=null; b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
+      dlRpc('ol_dari_sap',{p:{t:'PR',no:no,nama:v('#prNm'),keperluan:v('#prKep'),pemohon:v('#prPem'),dept:v('#prDept'),site:v('#prSite'),jenis:v('#prJ')}})
+        .then(function(r){ no2=r.nomor_ol; return v('#prDrv')?dlRpc('ol_update',{p_nomor:no2,p:{nama:v('#prNm'),drive:v('#prDrv')}}):null; })
+        .then(function(){ dlSetNama(v('#prNm')); dlJenisSave(v('#prJ')); dlRemember(no2,v('#prKep')); close(); var u=DL.app+'#ol/'+encodeURIComponent(no2); if(w) w.location.href=u; else window.open(u,'_blank'); toast('✓ PR '+no+' tercatat di DashLog'); },
+          function(e){ if(w) w.close(); er.textContent=e.message; er.hidden=false; b.disabled=false; b.textContent='⇪ Catat ke DashLog'; }); }; });
 }
 
 /* ---------- pop-up ---------- */
@@ -3364,7 +3501,7 @@ function dlSendDoc(k){
         toast((r.dok_nama||label)+' tercatat di '+r.nomor_ol); },
         function(e){ if(w) w.close(); er.textContent=e.message; er.hidden=false; b.disabled=false; b.textContent='⇪ Kirim'; }); }; });
 }
-function dlSend(){ var d=cur(); if(!d) return; var k=kind(d.def); if(k==='ol') dlSendOL(); else if(k==='boq'||k==='ba'||k==='im') dlSendDoc(k); }
+function dlSend(){ var d=cur(); if(!d) return; var k=kind(d.def); if(k==='ol') dlSendOL(); else if(k==='ba'&&(d.state.dlMode||'ol')!=='ol') dlSendBA2(); else if(k==='boq'||k==='ba'||k==='im') dlSendDoc(k); }
 
 /* ---------- tombol toolbar + event ---------- */
 function dlSyncBtn(){ /* tombol Kirim ke DashLog di header dihapus — tombolnya ada di dalam form */
@@ -3395,10 +3532,19 @@ function dlSyncBtn(){ /* tombol Kirim ke DashLog di header dihapus — tombolnya
     var a=b.getAttribute('data-action'), d=null; try{ d=cur(); }catch(x){} if(!d) return;
     if(a==='dl-send'){ e.preventDefault(); dlSend(); return; }
     if(a==='dl-copy'){ e.preventDefault(); dlCopy(String(d.state.nomor||''),'No OL disalin'); return; }
+    if(a==='dl-bamode'){ flush(); dlBaMode(d.state,b.getAttribute('data-k')); commit(); renderForm(true); renderPrint(); return; }
+    if(a==='dl-piadd'){ flush(); var L=d.state.piItems=d.state.piItems||[]; if(L.length<150) L.push({nama:'',spek:'',qty:'',sat:'',harga:0,nomat:'',nok:false}); commit(); renderForm(true);
+      var f=document.querySelector('[data-path="piItems.'+(L.length-1)+'.nama"]'); if(f){ f.focus(); f.scrollIntoView({block:'nearest'}); } return; }
+    if(a==='dl-pidel'){ flush(); var L2=d.state.piItems||[]; L2.splice(+b.getAttribute('data-i'),1); if(!L2.length) L2.push({nama:'',spek:'',qty:'',sat:'',harga:0,nomat:'',nok:false}); commit(); renderForm(true); return; }
+    if(a==='dl-poinfo'){ e.preventDefault(); dlPoInfo(true); return; }
     if(a==='dl-tipe'){ flush(); d.state.tipe=b.getAttribute('data-k')==='PO_INTERNAL'?'PO_INTERNAL':'PR'; commit(); renderForm(true); renderPrint(); return; }
     if(a==='dl-imj'){ flush(); var k=b.getAttribute('data-k'); d.state.imJenis=k; if(DL.imPerihal[k]&&!String(d.state.perihal||'').trim()) d.state.perihal=DL.imPerihal[k]; commit(); renderForm(true); renderPrint(); return; }
   });
-  document.addEventListener('change',function(e){ var el=e.target; if(!el.dataset||el.dataset.path!=='acct') return; var d=null; try{ d=cur(); }catch(x){} if(!d||kind(d.def)!=='ol') return; setTimeout(function(){ renderForm(true); },0); });
+  document.addEventListener('change',function(e){ var el=e.target; if(!el.dataset||el.dataset.path!=='acct') return; var d=null; try{ d=cur(); }catch(x){} if(!d||(kind(d.def)!=='ol'&&kind(d.def)!=='ba')) return; setTimeout(function(){ renderForm(true); },0); });
+  /* BA tanpa OL: centang "belum ada kode" → no material dikosongkan; No PO diketik → ambil data SAP */
+  document.addEventListener('change',function(e){ var el=e.target; if(!el.dataset||!el.dataset.path) return; var d=null; try{ d=cur(); }catch(x){} if(!d||kind(d.def)!=='ba') return;
+    if(/^piItems\.\d+\.nok$/.test(el.dataset.path)) setTimeout(function(){ var it=d.state.piItems[+el.dataset.path.split('.')[1]]; if(it&&it.nok) it.nomat=''; commit(); renderForm(true); },0);
+    if(el.dataset.path==='noPO'&&d.state.dlMode==='po') setTimeout(function(){ dlPoInfo(false); },0); });
   /* centang "Belum ada kode" → kolom no material dikunci & dikosongkan */
   document.addEventListener('change',function(e){
     var el=e.target; if(!el.dataset||!el.dataset.path||!/^items\.\d+\.nok$/.test(el.dataset.path)) return;
@@ -3432,7 +3578,8 @@ function dlSteps(k,s){
     return [['Monitoring di HRB DashLog','No OL',!dlBlank(s.dlNoOL)],
       ['Bill of Quantities','Barang',it.length>0&&it.every(function(x){ return boqNumber(x.qty)>0&&!dlBlank(x.uom)&&num(x.unitPrice)>0; })],
       ['Informasi Pengiriman','Franco / pengiriman',!dlBlank(s.franco)]]; }
-  if(k==='ba') return [['Monitoring di HRB DashLog','No OL',!dlBlank(s.dlNoOL)],
+  if(k==='ba') return [(s.dlMode==='pi'?['Monitoring di HRB DashLog','Pemohon & data SAP',!dlBlank(s.piPemohon)&&!dlBlank(s.acct)&&(s.piItems||[]).some(function(x){ return !dlBlank(x.nama); })]
+      :s.dlMode==='po'?['Monitoring di HRB DashLog','No PO dari SAP',!!(s.poInfo&&s.poInfo.no)&&!dlBlank(s.piPemohon)]:['Monitoring di HRB DashLog','No OL',!dlBlank(s.dlNoOL)]),
       ['Informasi Berita Acara','Info BA',!dlBlank(s.vendor)&&num(s.nilaiPO)>0],
       ['Isi Berita Acara','Isi BA',!dlBlank(s.perihal)&&!dlBlank(s.latarBelakang)&&!dlBlank(s.mengusulkan)],
       ['Alasan Pemilihan','Alasan vendor',(s.alasan||[]).some(function(t){ return !dlBlank(t); })],
@@ -3442,7 +3589,7 @@ function dlSteps(k,s){
 function dlStepBar(k){
   var s=S(), st=dlSteps(k,s); if(!st) return '';
   var tools='';
-  if(k==='boq'||k==='ba') tools='<button type="button" class="btn soft dl-from" data-action="dl-fromol" title="Isi otomatis dari OL — hanya kolom yang masih kosong">⇣ Isi dari OL</button>';
+  if(k==='boq'||(k==='ba'&&(s.dlMode||'ol')==='ol')) tools='<button type="button" class="btn soft dl-from" data-action="dl-fromol" title="Isi otomatis dari OL — hanya kolom yang masih kosong">⇣ Isi dari OL</button>';
   if(k==='ol'){ var L=dlLastGet(); if(L&&(L.pemohon||L.signers)&&dlBlank(s.pemohon)) tools='<button type="button" class="btn soft dl-from" data-action="dl-last" title="Pemohon, departemen, budget, site & penandatangan — hanya kolom yang masih kosong">⟲ Isi seperti OL terakhir</button>';
     tools+='<button type="button" class="btn soft dl-from" data-action="dl-rev" title="Buka OL yang sudah dikirim untuk direvisi — cukup paste No OL">✎ Revisi OL</button>'+
       '<button type="button" class="btn soft dl-from" data-action="dl-mkboq" title="Buka form BOQ, langsung terisi barang, qty, satuan, harga, franco & delivery time dari OL ini">⇢ Buat BOQ</button>'; }
@@ -3464,7 +3611,8 @@ function dlOlSource(no){
     items:loc.items.filter(function(x){ return !dlBlank(x.nama); }).map(function(x){ return {nama:x.nama,spek:x.spek,qty:x.qty,sat:x.sat,harga:num(x.harga)}; })});
   if(!no) return Promise.reject(new Error('Isi No OL dulu (pilih dari daftar atau paste), lalu klik lagi.'));
   return dlRpc('ol_get',{p_nomor:no}).then(function(g){ if(!g) throw new Error('No OL '+no+' tidak ditemukan di DashLog.');
-    var it=(g.items||[]).map(function(x){ return {nama:x.nama,spek:x.spek,qty:x.qty,sat:x.sat,harga:+x.harga||0}; }), hc=g.hc||{}; return {nomor:g.nomor_ol,judul:g.judul,pemohon:g.pemohon,nilai:it.reduce(function(a,x){ return a+(+x.qty||0)*(+x.harga||0); },0),items:it,site:g.site||hc.site,tglButuh:hc.tglButuh||g.tgl_butuh,company:hc.company}; });
+    var it=(g.items||[]).map(function(x){ return {nama:x.nama,spek:x.spek,qty:x.qty,sat:x.sat,harga:+x.harga||0}; }), hc=g.hc||{}; return {nomor:g.nomor_ol,judul:g.judul,pemohon:g.pemohon,nilai:it.reduce(function(a,x){ return a+(+x.qty||0)*(+x.harga||0); },0)||(+g.nilai||0),items:it,site:g.site||hc.site,tglButuh:hc.tglButuh||g.tgl_butuh,company:hc.company,
+      nopo:(String(g.no_po||'').replace(/\D/g,'').length>=8?String(g.no_po).replace(/\D/g,''):String(g.po_numbers||'').split(/[,;\s]+/)[0]||''),vendor:String(hc.vendor||'').replace(/\s*\(\d+\)\s*$/,'')}; });
 }
 function dlFromOL(){
   flush(); var d=cur(), k=kind(d.def), s=d.state, no=String(s.dlNoOL||'').trim();
@@ -3477,8 +3625,10 @@ function dlFromOL(){
     if(k==='ba'){ var n=0;
       if(dlBlank(s.perihal)&&o.judul){ s.perihal=o.judul; n++; }
       if(!num(s.nilaiPO)&&o.nilai){ s.nilaiPO=o.nilai; n++; }
+      if(dlBlank(s.noPO)&&o.nopo){ s.noPO=o.nopo; n++; }
+      if(dlBlank(s.vendor)&&o.vendor&&!/^MISCELLANEOUS$/i.test(o.vendor)){ s.vendor=o.vendor; n++; }
       if(s.signers&&s.signers[0]&&dlBlank(s.signers[0].nama)&&o.pemohon){ s.signers[0].nama=o.pemohon; n++; }
-      return done(n?'✓ '+n+' isian diambil dari OL — cek lagi ya':'No OL terhubung · isian lain sudah terisi'); }
+      return done(n?'✓ '+n+' isian diambil dari DashLog — cek lagi ya':'Pengajuan terhubung · isian lain sudah terisi'); }
     var miss=[], rows=o.items.map(function(x){ var u=dlUnit(x.sat); if(x.sat&&!u) miss.push(x.sat);
       return {description:String(x.nama||'')+(dlBlank(x.spek)?'':'\n'+x.spek),qty:x.qty==null?'':String(x.qty),uom:u,unitPrice:+x.harga||0,picture:'',brand:''}; });
     if(!rows.length) return done('OL itu belum punya daftar barang.');
@@ -3528,6 +3678,12 @@ function dlFromLast(){
 /* ---------- v3.13 · BOQ otomatis dari OL & revisi OL lewat No OL (tidak mengubah hasil cetak) ---------- */
 var DL_NO_RE=/^\s*(\d{1,4})\s*\/\s*OL\.(HRGA|OPS|PRJ)\s*\/\s*HRB\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})\s*$/i;
 function dlNormNo(v){ var m=DL_NO_RE.exec(String(v||'')); return m?(m[1].length<3?('00'+m[1]).slice(-3):m[1])+'/OL.'+m[2].toUpperCase()+'/HRB/'+('0'+(+m[3])).slice(-2)+'/'+m[4]:''; }
+/* v3.25 DashLog: selain No OL, BA Justifikasi bisa dikirim ke pengajuan PO internal tanpa OL (PO.<no> / PR.<no> / NNN/PI.<jenis>/HRB/MM/YYYY) */
+function dlNormAny(v){ var t=String(v||'').trim(), n=dlNormNo(t); if(n) return n;
+  var m=/^\s*(\d{1,4})\s*[\/-]\s*PI\.(HRGA|OPS|PRJ)\s*[\/-]\s*HRB\s*[\/-]\s*(\d{1,2})\s*[\/-]\s*(\d{4})\s*$/i.exec(t);
+  if(m) return (m[1].length<3?('00'+m[1]).slice(-3):m[1])+'/PI.'+m[2].toUpperCase()+'/HRB/'+('0'+(+m[3])).slice(-2)+'/'+m[4];
+  m=/^\s*(PO|PR)\s*\.?\s*(\d{8,12})\s*$/i.exec(t); if(m) return m[1].toUpperCase()+'.'+m[2];
+  return ''; }
 function dlForget(no){ try{ localStorage.setItem('hrbcore_dl_sent',JSON.stringify(dlSent().filter(function(x){ return x.no!==no; }))); }catch(e){} }
 function dlOlFilled(s){ return !!s&&(!dlBlank(s.pemohon)||!dlBlank(s.keperluan)||(s.items||[]).some(function(x){ return !dlBlank(x.nama); })); }
 /* catatan di form BOQ setelah terisi dari OL */
@@ -3541,7 +3697,7 @@ dlDocSec=function(s,k){ var h=_dlDocSec(s,k);
 /* No OL di-paste di form BOQ / BA → langsung isi otomatis (tanpa klik tombol) */
 function dlAutoFrom(el){
   var d=null; try{ d=cur(); }catch(e){} if(!d) return; var k=kind(d.def); if(k!=='boq'&&k!=='ba') return;
-  var no=dlNormNo(el.value); if(!no) return;
+  var no=k==='ba'?dlNormAny(el.value):dlNormNo(el.value); if(!no) return;
   if(el.value!==no){ el.value=no; d.state.dlNoOL=no; }
   d.state.dlNoOL=no; dlPastePreview('doc',no);
 }
@@ -5617,8 +5773,20 @@ lsSet('hrbcore_ai_key','');   /* bersihkan API key Anthropic dari versi lama */
 
 afterIntro(function(){ setTimeout(rbShowTip,900); });
 var dlRevStart=/^revisi=(.+)$/.exec(decodeURIComponent(location.hash.slice(1))); if(dlRevStart) history.replaceState(null,'','#ol');
+/* v3.25: DashLog › "📝 Buat BA Justifikasi" → #ba=<no pengajuan>: form BA terbuka & terisi dari DashLog */
+var dlBaStart=/^ba=(.+)$/.exec(decodeURIComponent(location.hash.slice(1))); if(dlBaStart) history.replaceState(null,'','#ba-justifikasi');
 var startId=location.hash.slice(1);
 if(dlRevStart) afterIntro(function(){ setTimeout(function(){ dlRevDlg(dlNormNo(dlRevStart[1].replace(/-/g,'/'))||dlRevStart[1],true); },250); });
+var dlSapStart=/^sap=(PO|PR)\.(\d{8,12})$/i.exec(decodeURIComponent(location.hash.slice(1)));
+if(dlSapStart){ if(dlSapStart[1].toUpperCase()==='PO') dlBaStart=[0,'PO.'+dlSapStart[2]]; history.replaceState(null,'',dlSapStart[1].toUpperCase()==='PO'?'#ba-justifikasi':'#'); }
+if(dlSapStart&&!dlBaStart) afterIntro(function(){ setTimeout(function(){ dlPrDlg(dlSapStart[2]); },250); });
+if(dlBaStart) afterIntro(function(){ setTimeout(function(){ var raw=String(dlBaStart[1]), no=/^baru$/i.test(raw)?'':(dlNormAny(raw)||dlNormAny(raw.replace(/-/g,'/'))||raw),
+    b=ensureDoc('ba-justifikasi').state, same=String(b.dlNoOL||'').trim()===no&&!!no, fresh=function(){ b.noPO=''; b.nilaiPO=0; b.vendor=''; b.perihal=''; b.poInfo=null; b.piItems=null; b.dlNoOL=''; };
+  if(!no){ if(b.dlMode!=='pi'||/\/PI\./.test(String(b.dlNoOL||''))) fresh(); dlBaMode(b,'pi'); openDoc('ba-justifikasi'); return; }
+  var mPO=/^PO\.(\d+)$/.exec(no);
+  if(mPO){ if(!same&&String(b.noPO||'')!==mPO[1]) fresh(); dlBaMode(b,'po'); b.noPO=mPO[1]; openDoc('ba-justifikasi'); setTimeout(function(){ dlPoInfo(true); },60); return; }
+  if(/\/PI\./.test(no)){ if(!same) fresh(); dlBaMode(b,'pi'); b.dlNoOL=no; openDoc('ba-justifikasi'); setTimeout(function(){ dlLoadPI(no).catch(function(e){ toast(e.message); }); },60); return; }
+  if(!same) fresh(); dlBaMode(b,'ol'); b.dlNoOL=no; openDoc('ba-justifikasi'); setTimeout(dlFromOL,60); },250); });
 if(DOCS[startId]) openDoc(startId,true); else if(startId==='panduan') openGuide(true); else renderEmpty();
 afterIntro(function(){ if(!startId) setTimeout(dccRestoreSession,350); });
 /* tema hari besar: muat kalender lalu tema aktif; cek ulang tiap 10 menit (ganti hari) */
