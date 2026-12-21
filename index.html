@@ -639,6 +639,7 @@ body.intro-on .app,body.intro-on .rimba,body.intro-brand .brand img{animation:no
 .dl-no{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}.dl-no b{font-size:24px;letter-spacing:.3px;color:var(--forest)}
 .dl-warn{border:1.5px solid #e0a43a;background:color-mix(in srgb,#e0a43a 10%,var(--surface,#fff));border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5}.dl-warn b{display:block;font-size:13px}
 .dl-err{color:#c0392b;font-size:12.5px;margin-top:10px}
+.dl-acct{font-size:12px;font-weight:700;color:var(--ink);margin:2px 0 4px}.dl-acct span{font-weight:500;opacity:.65}.dl-acct a{font-weight:600;margin-left:4px}
 .dl-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin-top:14px}@media (max-width:680px){.dl-g3{grid-template-columns:minmax(0,1fr)}}
 .dl-seg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dl-jb b{display:flex;align-items:center;gap:6px}.dl-jb b i{width:9px;height:9px;border-radius:50%;background:var(--jc)}
@@ -3707,7 +3708,7 @@ function dlPR(s){ return s && s.tipe==='PO_INTERNAL' ? 'PO' : 'PR'; }
 function dlSlug(no){ return String(no||'').replace(/\//g,'-'); }
 function dlSent(){ try{ var a=JSON.parse(localStorage.getItem('hrbcore_dl_sent')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function dlRemember(no,judul){ try{ var a=dlSent().filter(function(x){ return x.no!==no; }); a.unshift({no:no,judul:judul||'',at:Date.now()}); localStorage.setItem('hrbcore_dl_sent',JSON.stringify(a.slice(0,40))); }catch(e){} }
-function dlNama(){ try{ return localStorage.getItem('hrbcore_dl_nama')||''; }catch(e){ return ''; } }
+function dlNama(){ var s=dlSess(); if(s&&s.p&&s.p.n) return s.p.n; try{ return localStorage.getItem('hrbcore_dl_nama')||''; }catch(e){ return ''; } }   /* v3.17: nama dari akun DashLog */
 function dlSetNama(v){ try{ localStorage.setItem('hrbcore_dl_nama',v); }catch(e){} }
 function dlEmGet(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
 function dlEmSet(k,v){ try{ if(v) localStorage.setItem(k,v); }catch(e){} }
@@ -3855,6 +3856,7 @@ function dlSendBA2(){
     '<div class="dl-err" hidden></div><div class="dl-f"><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Kirim</button></div>',
     function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), n=ov.querySelector('#dlNm').value.trim();
       if(n.length<2){ er.textContent='Isi nama kamu.'; er.hidden=false; return; }
+      if(!dlSess()){ dlLogin().then(function(){ b.click(); },function(){}); return; }
       var w=window.open('about:blank','_blank'), no=null; b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
       var step = m==='pi' ? dlRpc('pi_kirim',{p:{nomor_ol:/\/PI\./.test(String(s.dlNoOL||''))?String(s.dlNoOL).trim():null,nama:n,keperluan:String(s.perihal).trim(),pemohon:String(s.piPemohon).trim(),email_pemohon:String(s.piEmail||'').trim(),
           dept:s.piDept||'',site:s.piSite||'',vendor:String(s.vendor).trim(),jenis:s.piJenis||'HRGA',tglButuh:s.piTglButuh||'',jasa:!!s.piJasa,acct_assignment:s.acct,cost_center:s.costCenter||'',gl_account:s.glCode||'',fund:s.fund||'',budget:s.budget||'',
@@ -3882,6 +3884,7 @@ function dlPrDlg(no){
     function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), v=function(id){ return ov.querySelector(id).value.trim(); };
       var m=[]; if(!v('#prKep')) m.push('keperluan'); if(v('#prPem').length<2) m.push('pemohon'); if(v('#prNm').length<2) m.push('nama kamu'); if(v('#prDrv')&&!/^https:\/\//i.test(v('#prDrv'))) m.push('link Drive (harus https://)');
       if(m.length){ er.textContent='Lengkapi: '+m.join(', '); er.hidden=false; return; }
+      if(!dlSess()){ dlLogin().then(function(){ b.click(); },function(){}); return; }
       var w=window.open('about:blank','_blank'), no2=null; b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
       dlRpc('ol_dari_sap',{p:{t:'PR',no:no,nama:v('#prNm'),keperluan:v('#prKep'),pemohon:v('#prPem'),dept:v('#prDept'),site:v('#prSite'),jenis:v('#prJ')}})
         .then(function(r){ no2=r.nomor_ol; return v('#prDrv')?dlRpc('ol_update',{p_nomor:no2,p:{nama:v('#prNm'),drive:v('#prDrv')}}):null; })
@@ -3897,15 +3900,63 @@ function dlDlg(html,onOpen){
   function esck(e){ if(e.key==='Escape'){ e.stopPropagation(); close(); } }
   document.addEventListener('keydown',esck,true);
   ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('[data-dlx]')) close(); });
+  var tg=ov.querySelector('.dl-tag'), sa=dlSess();
+  if(tg&&sa&&sa.p&&!ov.querySelector('#dlaU')){ var ch=document.createElement('div'); ch.className='dl-acct'; ch.innerHTML='👤 '+esc(sa.p.n)+' <span>· akun DashLog</span> <a href="#" data-dlout>ganti akun</a>'; tg.parentNode.insertBefore(ch,tg.nextSibling);
+    ch.querySelector('[data-dlout]').onclick=function(e){ e.preventDefault(); dlLogout(); close(); }; }
   if(onOpen) onOpen(ov,close);
   return {ov:ov,close:close};
 }
 function dlCopy(t,m){ function ok(){ toast(m||'Disalin'); } if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,function(){ prompt('Salin:',t); }); else prompt('Salin:',t); }
-function dlRpc(fn,body){
-  return fetch(DL.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:DL.key,'Content-Type':'application/json'},body:JSON.stringify(body)})
-    .then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){ j=t; }
-      if(!r.ok) throw new Error((j&&(j.message||j.hint))||('Gagal terhubung ke DashLog ('+r.status+')')); return j; }); },
+/* ---------- v3.17 · Kirim ke DashLog wajib akun DashLog (akun yang sama dengan login DashLog) ---------- */
+var DLA={k:'hrbcore_dl_auth',dom:'hrb-dashlog.local'};
+function dlSess(){ try{ var s=JSON.parse(localStorage.getItem(DLA.k)||'null'); return s&&s.rt?s:null; }catch(e){ return null; } }
+function dlSessSet(s){ try{ if(s) localStorage.setItem(DLA.k,JSON.stringify(s)); else localStorage.removeItem(DLA.k); }catch(e){} }
+function dlAuthFetch(path,body){
+  return fetch(DL.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:DL.key,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok) throw new Error(/invalid/i.test(j.error_description||j.msg||'')?'Username atau password salah.':(j.error_description||j.msg||j.message||('Login gagal ('+r.status+')')));
+      return {at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id}; }); },
       function(){ throw new Error('Tidak bisa terhubung ke HRB DashLog. Periksa koneksi internet lalu coba lagi.'); });
+}
+function dlToken(){ var s=dlSess(); if(!s) return Promise.resolve(null); if(Date.now()<s.exp-60000) return Promise.resolve(s.at);
+  return dlAuthFetch('token?grant_type=refresh_token',{refresh_token:s.rt}).then(function(n){ n.p=s.p; dlSessSet(n); return n.at; },function(){ dlSessSet(null); return null; }); }
+function dlLogin(msg){
+  if(dlLogin.p) return dlLogin.p;
+  var done=false;
+  dlLogin.p=new Promise(function(res,rej){
+    dlDlg('<div class="dl-tag">HRB CoRe · akun DashLog</div><h3>Masuk dengan akun DashLog</h3>'+
+      '<p class="dl-p" style="margin:0 0 10px">'+(msg?esc(msg)+' ':'')+'Kirim ke DashLog memakai akun DashLog — sama dengan login di DashLog. Belum punya akun? <a href="'+DL.app+'#daftar" target="_blank" rel="noopener"><b>Daftar akun ↗</b></a> (aktif setelah disetujui Logistik).</p>'+
+      '<div class="grid g2"><div class="field"><label class="lab"><span>Username</span></label><input class="inp" id="dlaU" autocomplete="username" autocapitalize="none"></div>'+
+      '<div class="field"><label class="lab"><span>Password</span></label><input class="inp" id="dlaP" type="password" autocomplete="current-password"></div></div>'+
+      '<div class="dl-err" hidden></div><div class="dl-f" style="align-items:center"><a href="'+DL.app+'#lupa" target="_blank" rel="noopener" style="margin-right:auto;font-size:12.5px">Lupa password?</a><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlago>Masuk</button></div>',
+      function(ov,close){
+        var er=ov.querySelector('.dl-err'), b=ov.querySelector('[data-dlago]'), u=ov.querySelector('#dlaU'), pw=ov.querySelector('#dlaP');
+        var last=dlSess.last||''; if(last) u.value=last; setTimeout(function(){ (last?pw:u).focus(); },40);
+        new MutationObserver(function(m,o){ if(!ov.isConnected){ o.disconnect(); if(!done){ done=true; rej(new Error('Kirim dibatalkan — masuk dengan akun DashLog dulu.')); } } }).observe(document.body,{childList:true});
+        function go(){ var un=u.value.trim().toLowerCase(), p=pw.value; if(!un||!p){ er.textContent='Isi username dan password.'; er.hidden=false; return; }
+          b.disabled=true; b.textContent='Memeriksa…'; er.hidden=true; var s;
+          dlAuthFetch('token?grant_type=password',{email:un.indexOf('@')>=0?un:un+'@'+DLA.dom,password:p}).then(function(x){ s=x;
+            return fetch(DL.url+'/rest/v1/profiles?select=username,display_name,active,approval&id=eq.'+s.uid,{headers:{apikey:DL.key,Authorization:'Bearer '+s.at}}).then(function(r){ return r.json(); }); })
+          .then(function(a){ var pr=a&&a[0];
+            if(!pr||!pr.active){ throw new Error(pr&&pr.approval==='MENUNGGU'?'Akun '+pr.username+' masih menunggu persetujuan Super Admin Logistik. Coba lagi setelah dapat email persetujuan.':pr&&pr.approval==='DITOLAK'?'Pendaftaran akun ini ditolak. Hubungi tim Logistik.':'Akun ini nonaktif. Hubungi tim Logistik.'); }
+            s.p={u:pr.username,n:pr.display_name||pr.username}; dlSessSet(s); dlSess.last=pr.username; done=true; close(); toast('✓ Masuk DashLog sebagai '+s.p.n); res(s.at); })
+          .catch(function(e){ er.textContent=e.message; er.hidden=false; b.disabled=false; b.textContent='Masuk'; }); }
+        b.onclick=go; pw.onkeydown=function(e){ if(e.key==='Enter') go(); }; u.onkeydown=function(e){ if(e.key==='Enter') pw.focus(); };
+      });
+  });
+  dlLogin.p.then(function(){ dlLogin.p=null; },function(){ dlLogin.p=null; });
+  return dlLogin.p;
+}
+function dlLogout(){ dlSessSet(null); toast('Keluar dari akun DashLog'); }
+function dlCall(fn,body,t){
+  return fetch(DL.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:DL.key,'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)})
+    .then(function(r){ return r.text().then(function(x){ var j=null; try{ j=x?JSON.parse(x):null; }catch(e){ j=x; }
+      if(!r.ok){ var m=(j&&(j.message||j.hint))||('Gagal terhubung ke DashLog ('+r.status+')'), e=new Error(m); e.auth=r.status===401||/JWT|Silakan masuk/i.test(m); throw e; } return j; }); },
+      function(){ throw new Error('Tidak bisa terhubung ke HRB DashLog. Periksa koneksi internet lalu coba lagi.'); });
+}
+function dlRpc(fn,body,opt){ opt=opt||{};
+  return dlToken().then(function(t){ if(t) return t; if(opt.silent) throw new Error('belum masuk'); return dlLogin(); })
+    .then(function(t){ return dlCall(fn,body,t).catch(function(e){ if(!e.auth||opt.silent) throw e; dlSessSet(null); return dlLogin('Sesi berakhir.').then(function(t2){ return dlCall(fn,body,t2); }); }); });
 }
 /* ---------- tangkap hasil cetak (HTML + CSS) untuk pratinjau di DashLog ---------- */
 function dlHash(str){ var h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762,i,k;
@@ -4029,6 +4080,7 @@ function dlSendDoc(k){
     '<div class="dl-err" hidden></div><div class="dl-f"><button class="btn" data-dlx>Batal</button><button class="btn primary" data-dlgo>⇪ Kirim</button></div>',
     function(ov,close){ ov.querySelector('[data-dlgo]').onclick=function(){ var b=this, er=ov.querySelector('.dl-err'), n=ov.querySelector('#dlNm').value.trim();
       if(n.length<2){ er.textContent='Isi nama kamu.'; er.hidden=false; return; }
+      if(!dlSess()){ dlLogin().then(function(){ b.click(); },function(){}); return; }
       var w=window.open('about:blank','_blank'); b.disabled=true; b.textContent='Mengirim…'; er.hidden=true;
       dlCapture().then(function(cp){ var pl={nomor_ol:no,jenis:jenis,nomor_dokumen:k==='im'?String(s.nomor||''):k==='ba'?String(s.noPO||''):'',perihal:String(s.perihal||''),nama:n}; if(cp&&cp.cetak.html.length<600000){ pl.cetak=cp.cetak; pl.assets=cp.assets; } return dlRpc('ol_lampir',{p:pl}); }).then(function(r){
         dlSetNama(n); close(); var u=DL.app+'#ol/'+encodeURIComponent(r.slug);
@@ -4357,7 +4409,8 @@ document.addEventListener('click',function(e){
 function dlPrune(){
   var L=dlSent(); if(!L.length||!navigator.onLine) return;
   try{ if(sessionStorage.getItem('hrbcore_dl_pruned')) return; sessionStorage.setItem('hrbcore_dl_pruned','1'); }catch(e){}
-  dlRpc('ol_nomor_ada',{p:L.map(function(x){ return x.no; }).slice(0,200)}).then(function(ada){
+  if(!dlSess()) return;
+  dlRpc('ol_nomor_ada',{p:L.map(function(x){ return x.no; }).slice(0,200)},{silent:true}).then(function(ada){
     if(!Array.isArray(ada)) return; var keep=L.filter(function(x){ return ada.indexOf(x.no)>=0; });
     if(keep.length!==L.length){ try{ localStorage.setItem('hrbcore_dl_sent',JSON.stringify(keep)); }catch(e){} }
   },function(){});
